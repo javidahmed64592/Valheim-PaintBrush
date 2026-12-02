@@ -92,7 +92,7 @@ Each character remembers which palette it used, and saves its own colour and rec
 
 ## Keyhints
 
-While the brush is out, the key hints show what each key does with the selected tool, with `Alt+Left-Click`, undo and redo above them.
+While the brush is out, the key hints follow the keys you hold. They come in three sections, laid out the same way in [BetterHammer](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHammer/) and [BetterHoe](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHoe/): the modifiers on the left (`Left Alt` for connected pieces, `Left Shift` for the eyedropper's vanilla colour), the mouse buttons along the bottom, which change to say what each does with the modifier held, and undo and redo at the bottom right.
 
 ## Configuration
 

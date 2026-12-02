@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Keyhints laid out like BetterHammer's and BetterHoe's:** the modifiers on the left (`Left Alt` for connected pieces, `Left Shift` for the eyedropper's vanilla colour), the mouse buttons along the bottom, changing while a modifier is held to say what each does with it (such as **Paint connected pieces** with `Alt`), and undo and redo at the bottom right.
+
 ## 0.5.1
 
 - `O` takes out the brush in BetterCamera's photo mode too, which can now paint from the free camera.
