@@ -19,7 +19,6 @@ internal static class BrushPrefabs
     public const string ItemName = "PaintBrush";
     public const string TableName = "_PaintBrushPieceTable";
     public const string PaintToolName = "PaintBrush_Paint";
-    public const string ClearToolName = "PaintBrush_Clear";
     public const string PickToolName = "PaintBrush_Pick";
 
     private const string BaseItem = "Hammer";
@@ -89,7 +88,6 @@ internal static class BrushPrefabs
 
         PaintSplash.Create();
         AddTool(PaintToolName, "$paintbrush_piece_paint", "$paintbrush_piece_paint_description", ToolIcons.Paint());
-        AddTool(ClearToolName, "$paintbrush_piece_clear", "$paintbrush_piece_clear_description", ToolIcons.Clear());
         AddTool(PickToolName, "$paintbrush_piece_pick", "$paintbrush_piece_pick_description", ToolIcons.Pick());
     }
 

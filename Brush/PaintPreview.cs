@@ -31,8 +31,8 @@ internal static class PaintPreview
             hovered = null;
         }
 
-        // Holding Alt with Paint or Clear previews every connected piece the click would change.
-        bool connected = hovered != null && tool is BrushTool.Paint or BrushTool.Clear && Keys.Alt;
+        // Holding Alt with Paint previews every connected piece the click would change.
+        bool connected = hovered != null && tool == BrushTool.Paint && Keys.Alt;
         if (hovered != _target || connected != _connected || tool != _tool)
         {
             ClearGroup();
@@ -66,7 +66,6 @@ internal static class PaintPreview
         PaintColor? preview = tool switch
         {
             BrushTool.Paint => BrushState.Paint,
-            BrushTool.Clear => PaintColor.None,
             _ => null,
         };
         foreach (Piece piece in Group)

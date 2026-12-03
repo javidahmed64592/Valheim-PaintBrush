@@ -64,6 +64,7 @@ public class PaintBrushPlugin : BaseUnityPlugin
         else if (BrushTools.Selected(player) != BrushTool.None)
         {
             PaintHistory.UpdateKeys(player);
+            BrushTools.UpdateRemove(player);
         }
 
         PaintPreview.Update(player);

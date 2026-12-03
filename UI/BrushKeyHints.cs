@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using PaintBrush.Brush;
 using PaintBrush.Core;
@@ -16,14 +17,19 @@ namespace PaintBrush.UI;
 
 /// <summary>
 /// <para>
-/// The key hints while the brush is out. Vanilla's build hint row stays, with Place relabelled for the selected
-/// tool, the build menu hint renamed, Shift relabelled for the eyedropper, and the hints that do nothing with the
-/// brush (remove, snap, copy, rotate, favourite) hidden.
+/// The key hints while the brush is out, in three sections laid out the same way as BetterHammer's and BetterHoe's:
+/// the modifiers at the left edge just below the hotbar, the mouse buttons along the bottom (the game's own row,
+/// relabelled), and every other key at the bottom right, just above the mouse row.
 /// </para>
 /// <para>
-/// Above its right end, a stack built from clones of the vanilla hint parts shows the brush's own keys: Alt+Click
-/// for connected pieces, undo and redo. A hint that doesn't apply right now is invisible but keeps its row, so
-/// nothing moves. Everything vanilla is put back when the brush is put away.
+/// The hints follow the modifier keys held: each modifier has a row saying what it does with the selected tool
+/// (Left Alt for connected pieces, Left Shift for the eyedropper's vanilla colour), and the mouse row says what each
+/// button does with the modifiers held now: left-click uses the tool, middle-click clears the paint. The scroll wheel's hint says it zooms, as the brush's tools have nothing
+/// to rotate. The game's hints that do nothing with the brush (snap, copy, favourite) are hidden.
+/// </para>
+/// <para>
+/// The panels are built from clones of the vanilla hint parts. A hint that doesn't apply right now is invisible but
+/// keeps its row, so nothing moves. Everything vanilla is put back when the brush is put away.
 /// </para>
 /// </summary>
 internal static class BrushKeyHints
@@ -36,12 +42,24 @@ internal static class BrushKeyHints
     private const float RowSpacing = 16f;
 
     /// <summary>
-    /// Space between the stack and the vanilla row under it.
+    /// Space between the right panel and the vanilla row under it.
     /// </summary>
     private const float Gap = 16f;
 
+    /// <summary>
+    /// The left panel's top left corner, in HUD units from the screen's top left corner, as BetterHammer's and
+    /// BetterHoe's: lined up with the hotbar's left edge, with room for the top-left messages under it.
+    /// </summary>
+    private static readonly Vector2 LeftPanelOffset = new(16f, 190f);
+
+    /// <summary>
+    /// Which panel a hint is in.
+    /// </summary>
+    private enum Side { Left = 0, Right = 1 }
+
     private sealed class Hint
     {
+        public Side Side = Side.Right;
         public string[] Keys;
 
         /// <summary>
@@ -54,27 +72,29 @@ internal static class BrushKeyHints
     }
 
     /// <summary>
-    /// Top to bottom.
+    /// Top to bottom on each side: the modifiers on the left, every other key on the right.
     /// </summary>
     private static readonly List<Hint> Hints =
     [
-        new Hint { Keys = [UndoKey], Label = _ => PaintHistory.CanUndo ? "$paintbrush_hint_undo" : null },
-        new Hint { Keys = [RedoKey], Label = _ => PaintHistory.CanRedo ? "$paintbrush_hint_redo" : null },
         new Hint
         {
-            Keys = ["Left Alt", "$KEY_Attack"],
-            Label = tool => tool switch
-            {
-                BrushTool.Paint => "$paintbrush_hint_paint_connected",
-                BrushTool.Clear => "$paintbrush_hint_clear_connected",
-                _ => null,
-            },
+            Side = Side.Left,
+            Keys = ["Left Alt"],
+            Label = _ => "$paintbrush_hint_mode_connected",
         },
+        new Hint { Side = Side.Left, Keys = ["Left Ctrl"], Label = _ => null },
+        new Hint { Side = Side.Left, Keys = ["$KEY_AltPlace"], Label = tool => tool == BrushTool.Pick ? "$paintbrush_hint_pick_vanilla" : null },
+        new Hint { Keys = [UndoKey], Label = _ => PaintHistory.CanUndo ? "$paintbrush_hint_undo" : null },
+        new Hint { Keys = [RedoKey], Label = _ => PaintHistory.CanRedo ? "$paintbrush_hint_redo" : null },
     ];
 
-    private static readonly string[] AllLabels =
+    /// <summary>
+    /// Every label each panel's hints can show, so its label column is made wide enough for all of them.
+    /// </summary>
+    private static readonly string[][] PanelLabels =
     [
-        "$paintbrush_hint_undo", "$paintbrush_hint_redo", "$paintbrush_hint_paint_connected", "$paintbrush_hint_clear_connected",
+        ["$paintbrush_hint_mode_connected", "$paintbrush_hint_pick_vanilla"],
+        ["$paintbrush_hint_undo", "$paintbrush_hint_redo"],
     ];
 
     private sealed class VanillaHint
@@ -88,8 +108,9 @@ internal static class BrushKeyHints
     private static readonly string[] VanillaNames = ["Place", "Remove", "BuildMenu", "AltPlace", "Snap", "Copy", "rotate", "Favorite"];
     private static readonly Dictionary<string, VanillaHint> Vanilla = [];
     private static RectTransform _keyboard;
+    private static RectTransform _screen;
     private static GameObject _container;
-    private static RectTransform _stack;
+    private static RectTransform[] _stacks;
     private static bool _createFailed;
     private static bool _layoutDirty;
 
@@ -122,18 +143,15 @@ internal static class BrushKeyHints
             return;
         }
 
-        Set("Place", true, tool switch
-        {
-            BrushTool.Paint => "$paintbrush_hint_paint",
-            BrushTool.Clear => "$paintbrush_hint_clear",
-            _ => "$paintbrush_hint_pick",
-        });
-        Set("Remove", false, null);
+        Set("Place", true, PlaceLabel(tool));
+        Set("Remove", true, Keys.Alt ? "$paintbrush_hint_clear_connected" : "$paintbrush_hint_clear");
         Set("BuildMenu", true, "$paintbrush_hint_menu");
-        Set("AltPlace", tool == BrushTool.Pick, "$paintbrush_hint_pick_vanilla");
+        Set("AltPlace", false, null);
         Set("Snap", false, null);
         Set("Copy", false, null);
-        Set("rotate", false, null);
+        // The brush's tools are repair tools, which have no piece to rotate, so the game zooms the camera instead;
+        // with the menu open the wheel scrolls the menu.
+        Set("rotate", !Hud.IsPieceSelectionVisible(), "$paintbrush_hint_zoom");
         Set("Favorite", false, null);
 
         // The stack is for the world; the menu has its own hints.
@@ -157,11 +175,31 @@ internal static class BrushKeyHints
 
         if (_layoutDirty)
         {
-            LayoutRebuilder.ForceRebuildLayoutImmediate(_stack);
+            foreach (RectTransform stack in _stacks)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(stack);
+            }
+
             _layoutDirty = false;
         }
 
         Align();
+    }
+
+    /// <summary>
+    /// The place button with the modifiers held: connected pieces with Alt, and the vanilla colour with Shift for
+    /// the eyedropper.
+    /// </summary>
+    private static string PlaceLabel(BrushTool tool)
+    {
+        bool alt = Keys.Alt;
+        return tool switch
+        {
+            BrushTool.Paint when alt => "$paintbrush_hint_paint_connected",
+            BrushTool.Paint => "$paintbrush_hint_paint",
+            _ when Keys.Shift => "$paintbrush_hint_pick_vanilla",
+            _ => "$paintbrush_hint_pick",
+        };
     }
 
     private static bool Create(KeyHints keyHints)
@@ -194,13 +232,13 @@ internal static class BrushKeyHints
 
         RectTransform container = new GameObject(ContainerName, typeof(RectTransform)).GetComponent<RectTransform>();
         container.SetParent(keyHints.m_buildHints.transform, false);
-        RectTransform stack = CreateStack(container);
+        RectTransform[] stacks = [CreateStack(container, Side.Left), CreateStack(container, Side.Right)];
         string longest = LongestLabel();
 
         foreach (Hint hint in Hints)
         {
             // A vanilla multi-key hint (for its row settings), emptied: a label, then a group with the keys.
-            GameObject item = Object.Instantiate(copy.gameObject, stack, false);
+            GameObject item = Object.Instantiate(copy.gameObject, stacks[(int)hint.Side], false);
             item.name = "PaintBrush_Hint";
             item.SetActive(true);
             for (int i = item.transform.childCount - 1; i >= 0; i--)
@@ -230,7 +268,11 @@ internal static class BrushKeyHints
             hint.Group = item.GetComponent<CanvasGroup>() ?? item.AddComponent<CanvasGroup>();
         }
 
-        LayoutRebuilder.ForceRebuildLayoutImmediate(stack);
+        foreach (RectTransform stack in stacks)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(stack);
+        }
+
         EqualiseWidths();
         foreach (Hint hint in Hints)
         {
@@ -238,14 +280,16 @@ internal static class BrushKeyHints
         }
 
         _container = container.gameObject;
-        _stack = stack;
+        _stacks = stacks;
+        _screen = (RectTransform)keyHints.GetComponentInParent<Canvas>().rootCanvas.transform;
         _keyboard = (RectTransform)keyboard;
         _layoutDirty = true;
         return true;
     }
 
     /// <summary>
-    /// The stack's bottom right corner sits just above the right end of the vanilla row.
+    /// The right panel's bottom right corner sits just above the right end of the vanilla row. The left panel is at a
+    /// fixed place near the screen's top left corner.
     /// </summary>
     private static void Align()
     {
@@ -253,18 +297,26 @@ internal static class BrushKeyHints
         _keyboard.GetWorldCorners(corners); // 0 = bottom left, 1 = top left, 2 = top right, 3 = bottom right
         HorizontalLayoutGroup layout = _keyboard.GetComponent<HorizontalLayoutGroup>();
         float right = layout != null ? layout.padding.right * _keyboard.lossyScale.x : 0f;
-        _stack.position = new Vector3(corners[2].x - right, corners[2].y + (Gap * _keyboard.lossyScale.y), corners[2].z);
+        _stacks[(int)Side.Right].position = new Vector3(corners[2].x - right, corners[2].y + (Gap * _keyboard.lossyScale.y), corners[2].z);
+
+        _screen.GetWorldCorners(corners);
+        Vector3 scale = _screen.lossyScale;
+        _stacks[(int)Side.Left].position = new Vector3(corners[1].x + (LeftPanelOffset.x * scale.x),
+            corners[1].y - (LeftPanelOffset.y * scale.y), corners[1].z);
     }
 
-    private static RectTransform CreateStack(RectTransform parent)
+    /// <summary>
+    /// One panel: the left one hangs down from its top left corner, the right one grows up from its bottom right.
+    /// </summary>
+    private static RectTransform CreateStack(RectTransform parent, Side side)
     {
-        RectTransform stack = new GameObject(ContainerName + "_Stack", typeof(RectTransform)).GetComponent<RectTransform>();
+        RectTransform stack = new GameObject(ContainerName + "_" + side, typeof(RectTransform)).GetComponent<RectTransform>();
         stack.SetParent(parent, false);
-        stack.pivot = new Vector2(1f, 0f);
+        stack.pivot = side == Side.Left ? new Vector2(0f, 1f) : new Vector2(1f, 0f);
 
         VerticalLayoutGroup layout = stack.gameObject.AddComponent<VerticalLayoutGroup>();
         layout.spacing = RowSpacing;
-        layout.childAlignment = TextAnchor.LowerRight;
+        layout.childAlignment = side == Side.Left ? TextAnchor.UpperLeft : TextAnchor.LowerRight;
         layout.childControlWidth = true;
         layout.childControlHeight = true;
         layout.childForceExpandWidth = false;
@@ -298,34 +350,43 @@ internal static class BrushKeyHints
     }
 
     /// <summary>
-    /// Gives every row's label and key group the same widths, so labels line up on the right and keys on the left.
+    /// Gives each panel's labels and key groups the same widths, so labels line up on the right and keys on the left.
     /// </summary>
     private static void EqualiseWidths()
     {
-        for (int part = 0; part < 2; part++)
+        for (int side = 0; side < 2; side++)
         {
-            float width = 0f;
-            foreach (Hint hint in Hints)
+            for (int part = 0; part < 2; part++)
             {
-                width = Mathf.Max(width, LayoutUtility.GetPreferredWidth((RectTransform)hint.Group.transform.GetChild(part)));
-            }
-
-            // The label with the most letters isn't always the widest, so measure every label.
-            if (part == 0 && Hints.Count > 0)
-            {
-                TextMeshProUGUI measure = Hints[0].LabelText;
-                foreach (string token in AllLabels)
+                float width = 0f;
+                foreach (Hint hint in Hints)
                 {
-                    width = Mathf.Max(width, measure.GetPreferredValues(Localization.instance.Localize(token)).x);
+                    if ((int)hint.Side == side)
+                    {
+                        width = Mathf.Max(width, LayoutUtility.GetPreferredWidth((RectTransform)hint.Group.transform.GetChild(part)));
+                    }
                 }
-            }
 
-            foreach (Hint hint in Hints)
-            {
-                GameObject child = hint.Group.transform.GetChild(part).gameObject;
-                LayoutElement layout = child.GetComponent<LayoutElement>() ?? child.AddComponent<LayoutElement>();
-                layout.minWidth = width;
-                layout.preferredWidth = width;
+                // The label with the most letters isn't always the widest, so measure every label.
+                if (part == 0 && Hints.Count > 0)
+                {
+                    TextMeshProUGUI measure = Hints[0].LabelText;
+                    foreach (string token in PanelLabels[side])
+                    {
+                        width = Mathf.Max(width, measure.GetPreferredValues(Localization.instance.Localize(token)).x);
+                    }
+                }
+
+                foreach (Hint hint in Hints)
+                {
+                    if ((int)hint.Side == side)
+                    {
+                        GameObject child = hint.Group.transform.GetChild(part).gameObject;
+                        LayoutElement layout = child.GetComponent<LayoutElement>() ?? child.AddComponent<LayoutElement>();
+                        layout.minWidth = width;
+                        layout.preferredWidth = width;
+                    }
+                }
             }
         }
     }
@@ -333,7 +394,7 @@ internal static class BrushKeyHints
     private static string LongestLabel()
     {
         string longest = "";
-        foreach (string token in AllLabels)
+        foreach (string token in PanelLabels[0].Concat(PanelLabels[1]))
         {
             string text = Localization.instance.Localize(token);
             if (text.Length > longest.Length)
@@ -453,7 +514,8 @@ internal static class BrushKeyHints
     {
         _keyboard = null;
         _container = null;
-        _stack = null;
+        _stacks = null;
+        _screen = null;
         _createFailed = false;
         Vanilla.Clear();
         foreach (Hint hint in Hints)
