@@ -24,8 +24,8 @@ namespace PaintBrush.UI;
 /// <para>
 /// The hints follow the modifier keys held: each modifier has a row saying what it does with the selected tool
 /// (Left Alt for connected pieces, Left Shift for the eyedropper's vanilla colour), and the mouse row says what each
-/// button does with the modifiers held now. The game's hints that do nothing with the brush (remove, snap, copy,
-/// rotate, favourite) are hidden.
+/// button does with the modifiers held now. The scroll wheel's hint says it zooms, as the brush's tools have nothing
+/// to rotate. The game's hints that do nothing with the brush (remove, snap, copy, favourite) are hidden.
 /// </para>
 /// <para>
 /// The panels are built from clones of the vanilla hint parts. A hint that doesn't apply right now is invisible but
@@ -149,7 +149,9 @@ internal static class BrushKeyHints
         Set("AltPlace", false, null);
         Set("Snap", false, null);
         Set("Copy", false, null);
-        Set("rotate", false, null);
+        // The brush's tools are repair tools, which have no piece to rotate, so the game zooms the camera instead;
+        // with the menu open the wheel scrolls the menu.
+        Set("rotate", !Hud.IsPieceSelectionVisible(), "$paintbrush_hint_zoom");
         Set("Favorite", false, null);
 
         // The stack is for the world; the menu has its own hints.

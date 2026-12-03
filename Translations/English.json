@@ -26,6 +26,7 @@
   "paintbrush_hint_paint_connected": "Paint connected pieces",
   "paintbrush_hint_clear_connected": "Clear connected pieces",
   "paintbrush_hint_mode_connected": "Connected pieces",
+  "paintbrush_hint_zoom": "Zoom",
   "paintbrush_hint_undo": "Undo",
   "paintbrush_hint_redo": "Redo",
   "paintbrush_msg_painted_connected": "Painted $1 connected pieces",
