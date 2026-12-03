@@ -9,12 +9,12 @@ Paint your buildings: a paint brush, taken out with one key, colours built piece
 ![Painted Pieces](https://github.com/javidahmed64592/Valheim-PaintBrush/raw/main/images/painted_pieces.png)
 
 - **Paint brush**: Press `O` to take out the brush, and again to put it away. It doesn't need to be crafted or carried.
-- **Paint and clear**: Paint any piece built by a player, or clear it back to vanilla. The piece shows the result while you aim at it, and a splash of paint lands where you click.
+- **Paint and clear**: `Left-Click` paints any piece built by a player and `Middle-Click` clears it back to vanilla, as the hammer builds and removes. The piece shows the paint while you aim at it, and a splash of paint lands where you click.
 - **Colour picker**: Choose any colour and how strongly it covers the piece in the brush menu, with shades of it to pick from.
 - **Palettes**: Save colours by dragging them onto a palette, switch between palettes, build on the built-in ones, and share them with a code.
 - **Wood and stone stay wood and stone**: The paint keeps the grain and texture of every piece, and dark pieces can still be painted light.
 - **Pick colour**: Take the colour of any piece, painted or not.
-- **Connected pieces**: Paint or clear a whole building in one click with `Alt+Left-Click`.
+- **Connected pieces**: Paint or clear a whole building in one click with `Alt+Left-Click` or `Alt+Middle-Click`.
 - **Undo and redo**: Undo painting with `Ctrl+Z` and redo it with `Ctrl+Y`.
 
 ## Paint Menu
@@ -24,7 +24,6 @@ Paint your buildings: a paint brush, taken out with one key, colours built piece
 ![Paint Menu](https://github.com/javidahmed64592/Valheim-PaintBrush/raw/main/images/paint_menu.png)
 
 - **Paint** colours the piece you click with the colour and strength set in the picker.
-- **Clear paint** removes the paint, so the piece looks vanilla again.
 - **Pick colour** is an eyedropper: it takes the paint of the piece you click, or its vanilla colour if it isn't painted, then switches back to Paint. `Shift+Left-Click` always takes the vanilla colour.
 
 Choose a colour with the colour square and hue bar, the R, G and B sliders, or by typing its numbers or hex code.
@@ -81,18 +80,20 @@ Each character remembers which palette it used, and saves its own colour and rec
 
 | Key | Action |
 |---|---|
-| `Left-Click` | Use the selected tool on the piece you aim at. |
-| `Alt+Left-Click` | Paint or clear the piece and every piece connected to it. Hold `Alt` to preview it first. |
+| `Left-Click` | Use the selected tool on the piece you aim at: paint it, or pick its colour. |
+| `Middle-Click` | Clear the paint from the piece you aim at, so it looks vanilla again. |
+| `Alt+Left-Click` | Paint the piece and every piece connected to it. Hold `Alt` to preview it first. |
+| `Alt+Middle-Click` | Clear the paint from the piece and every piece connected to it. |
 | `Ctrl+Z` | Undo the last painting or clearing. |
 | `Ctrl+Y` | Redo the last painting or clearing you undid. |
 
-- Painting needs access to the area, like building: pieces inside someone else's ward can't be painted, and `Alt+Left-Click` leaves them out.
+- Painting needs access to the area, like building: pieces inside someone else's ward can't be painted, and `Alt` leaves them out.
 - Pieces count as connected when they touch, as in [BetterHammer](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHammer/)'s connected selection. One click paints at most 1000 pieces by default.
 - The history holds 50 actions by default and lasts until you log out.
 
 ## Keyhints
 
-While the brush is out, the key hints follow the keys you hold. They come in three sections, laid out the same way in [BetterHammer](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHammer/) and [BetterHoe](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHoe/): the modifiers on the left (`Left Alt` for connected pieces, `Left Shift` for the eyedropper's vanilla colour), the mouse buttons along the bottom, which change to say what each does with the modifier held, and undo and redo at the bottom right.
+While the brush is out, the key hints follow the keys you hold. They come in three sections, laid out the same way in [BetterHammer](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHammer/) and [BetterHoe](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHoe/): the modifiers on the left (`Left Alt` for connected pieces, `Left Shift` for the eyedropper's vanilla colour), the mouse buttons along the bottom (left-click uses the tool, middle-click clears the paint), which change to say what each does with the modifier held, and undo and redo at the bottom right.
 
 ## Configuration
 

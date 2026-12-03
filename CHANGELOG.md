@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Middle-Click clears paint**, replacing the Clear paint tool: left-click paints and middle-click takes the paint off, as the hammer builds and removes. `Alt+Middle-Click` clears every connected piece. It works with the eyedropper selected too.
 - **Keyhints laid out like BetterHammer's and BetterHoe's:** the modifiers on the left (`Left Alt` for connected pieces, `Left Shift` for the eyedropper's vanilla colour), the mouse buttons along the bottom, changing while a modifier is held to say what each does with it (such as **Paint connected pieces** with `Alt`), and undo and redo at the bottom right.
 
 ## 0.5.1

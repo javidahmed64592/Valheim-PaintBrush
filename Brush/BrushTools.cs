@@ -13,7 +13,6 @@ internal enum BrushTool
 {
     None = 0,
     Paint = 1,
-    Clear = 2,
     Pick = 3,
 }
 
@@ -42,7 +41,6 @@ internal static class BrushTools
             : piece.gameObject.name switch
             {
                 BrushPrefabs.PaintToolName => BrushTool.Paint,
-                BrushPrefabs.ClearToolName => BrushTool.Clear,
                 BrushPrefabs.PickToolName => BrushTool.Pick,
                 _ => BrushTool.None,
             };
@@ -72,28 +70,59 @@ internal static class BrushTools
             return true;
         }
 
+        Apply(player, toolItem, target, BrushState.Paint);
+        return true;
+    }
+
+    /// <summary>
+    /// Middle-click clears the paint with any brush tool, as the hammer's left-click builds and middle-click removes:
+    /// left-click paints, middle-click takes it off, and Alt does either to every connected piece. Paced like the left
+    /// click.
+    /// </summary>
+    public static void UpdateRemove(Player player)
+    {
+        if (Keys.Blocked() || Hud.IsPieceSelectionVisible() || Hud.InRadial() || ZInput.IsGamepadActive()
+            || Selected(player) == BrushTool.None || !ZInput.GetButtonDown("Remove")
+            || Time.time - player.m_lastToolUseTime < player.m_placeDelay)
+        {
+            return;
+        }
+
+        ItemDrop.ItemData toolItem = player.GetRightItem();
+        Piece target = player.GetHoveringPiece();
+        if (toolItem == null || target == null)
+        {
+            return;
+        }
+
+        player.m_lastToolUseTime = Time.time;
+        Apply(player, toolItem, target, PaintColor.None);
+    }
+
+    /// <summary>Paints the aimed piece (or with Alt every connected piece) with `paint`, or clears it for None.</summary>
+    private static void Apply(Player player, ItemDrop.ItemData toolItem, Piece target, PaintColor paint)
+    {
         if (!PaintedPieces.CanPaint(target))
         {
             player.Message(MessageHud.MessageType.Center, "$paintbrush_msg_cannot_paint");
-            return true;
+            return;
         }
 
         if (!PrivateArea.CheckAccess(target.transform.position))
         {
-            return true;
+            return;
         }
 
-        PaintColor paint = tool == BrushTool.Paint ? BrushState.Paint : PaintColor.None;
         PaintColor previous = PaintedPieces.StoredPaint(target);
         if (!Keys.Alt && previous == paint)
         {
-            return true;
+            return;
         }
 
         List<Piece> pieces = Keys.Alt ? Connected(player, target, paint) : [target];
         if (pieces.Count == 0)
         {
-            return true;
+            return;
         }
 
         List<PaintHistory.Change> changes = [];
@@ -115,7 +144,6 @@ internal static class BrushTools
         player.m_zanim.SetTrigger(toolItem.m_shared.m_attack.m_attackAnimation);
         Aim(player, target, out Vector3 point, out Vector3 normal);
         PaintSplash.Play(point, normal, paint.IsNone ? previous : paint);
-        return true;
     }
 
     /// <summary>

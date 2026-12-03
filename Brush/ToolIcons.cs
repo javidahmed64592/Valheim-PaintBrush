@@ -8,7 +8,7 @@ namespace PaintBrush.Brush;
 
 /// <summary>
 /// The brush tools' icons, drawn to match the mod icon: a flat brush part-way through painting a plank panel for
-/// Paint, stripping one back to wood for Clear, and an eyedropper drawing paint from one for Pick. They're SVGs in Icons/, rendered to the embedded PNGs by
+/// Paint and an eyedropper drawing paint from one for Pick. They're SVGs in Icons/, rendered to the embedded PNGs by
 /// Icons/render_icons.py.
 /// </summary>
 internal static class ToolIcons
@@ -25,11 +25,6 @@ internal static class ToolIcons
     public static Sprite Paint()
     {
         return Load("Paint");
-    }
-
-    public static Sprite Clear()
-    {
-        return Load("Clear");
     }
 
     public static Sprite Pick()

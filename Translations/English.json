@@ -4,8 +4,6 @@
   "paintbrush_menu_title": "Paint Brush",
   "paintbrush_piece_paint": "Paint",
   "paintbrush_piece_paint_description": "Paints the piece you aim at.",
-  "paintbrush_piece_clear": "Clear paint",
-  "paintbrush_piece_clear_description": "Removes the paint from the piece you aim at.",
   "paintbrush_piece_pick": "Pick colour",
   "paintbrush_piece_pick_description": "Takes the colour of the piece you aim at.",
   "paintbrush_hint_paint": "Paint",

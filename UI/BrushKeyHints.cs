@@ -24,8 +24,8 @@ namespace PaintBrush.UI;
 /// <para>
 /// The hints follow the modifier keys held: each modifier has a row saying what it does with the selected tool
 /// (Left Alt for connected pieces, Left Shift for the eyedropper's vanilla colour), and the mouse row says what each
-/// button does with the modifiers held now. The scroll wheel's hint says it zooms, as the brush's tools have nothing
-/// to rotate. The game's hints that do nothing with the brush (remove, snap, copy, favourite) are hidden.
+/// button does with the modifiers held now: left-click uses the tool, middle-click clears the paint. The scroll wheel's hint says it zooms, as the brush's tools have nothing
+/// to rotate. The game's hints that do nothing with the brush (snap, copy, favourite) are hidden.
 /// </para>
 /// <para>
 /// The panels are built from clones of the vanilla hint parts. A hint that doesn't apply right now is invisible but
@@ -80,7 +80,7 @@ internal static class BrushKeyHints
         {
             Side = Side.Left,
             Keys = ["Left Alt"],
-            Label = tool => tool is BrushTool.Paint or BrushTool.Clear ? "$paintbrush_hint_mode_connected" : null,
+            Label = _ => "$paintbrush_hint_mode_connected",
         },
         new Hint { Side = Side.Left, Keys = ["Left Ctrl"], Label = _ => null },
         new Hint { Side = Side.Left, Keys = ["$KEY_AltPlace"], Label = tool => tool == BrushTool.Pick ? "$paintbrush_hint_pick_vanilla" : null },
@@ -144,7 +144,7 @@ internal static class BrushKeyHints
         }
 
         Set("Place", true, PlaceLabel(tool));
-        Set("Remove", false, null);
+        Set("Remove", true, Keys.Alt ? "$paintbrush_hint_clear_connected" : "$paintbrush_hint_clear");
         Set("BuildMenu", true, "$paintbrush_hint_menu");
         Set("AltPlace", false, null);
         Set("Snap", false, null);
@@ -197,8 +197,6 @@ internal static class BrushKeyHints
         {
             BrushTool.Paint when alt => "$paintbrush_hint_paint_connected",
             BrushTool.Paint => "$paintbrush_hint_paint",
-            BrushTool.Clear when alt => "$paintbrush_hint_clear_connected",
-            BrushTool.Clear => "$paintbrush_hint_clear",
             _ when Keys.Shift => "$paintbrush_hint_pick_vanilla",
             _ => "$paintbrush_hint_pick",
         };
