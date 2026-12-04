@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- The mod's safety net for game updates no longer wraps the game's item and prefab startup methods, which Jotunn tracks; doing so could drop the game to a few frames a second. Nothing changes in play.
+
 ## 1.0.0
 
 - **Paint one type of piece:** `Alt+Ctrl` paints or clears the touching pieces of the type you aim at, and `Alt+Ctrl+Shift` every piece of that type in the connected build, with the same keys as BetterHammer's selection.
