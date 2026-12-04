@@ -82,8 +82,8 @@ internal static class BrushKeyHints
             Keys = ["Left Alt"],
             Label = _ => "$paintbrush_hint_mode_connected",
         },
-        new Hint { Side = Side.Left, Keys = ["Left Ctrl"], Label = _ => null },
-        new Hint { Side = Side.Left, Keys = ["$KEY_AltPlace"], Label = tool => tool == BrushTool.Pick ? "$paintbrush_hint_pick_vanilla" : null },
+        new Hint { Side = Side.Left, Keys = ["Left Ctrl"], Label = _ => Keys.Alt ? "$paintbrush_hint_this_type" : null },
+        new Hint { Side = Side.Left, Keys = ["$KEY_AltPlace"], Label = ShiftLabel },
         new Hint { Keys = [UndoKey], Label = _ => PaintHistory.CanUndo ? "$paintbrush_hint_undo" : null },
         new Hint { Keys = [RedoKey], Label = _ => PaintHistory.CanRedo ? "$paintbrush_hint_redo" : null },
     ];
@@ -93,7 +93,7 @@ internal static class BrushKeyHints
     /// </summary>
     private static readonly string[][] PanelLabels =
     [
-        ["$paintbrush_hint_mode_connected", "$paintbrush_hint_pick_vanilla"],
+        ["$paintbrush_hint_mode_connected", "$paintbrush_hint_this_type", "$paintbrush_hint_whole_build", "$paintbrush_hint_pick_vanilla"],
         ["$paintbrush_hint_undo", "$paintbrush_hint_redo"],
     ];
 
@@ -144,7 +144,7 @@ internal static class BrushKeyHints
         }
 
         Set("Place", true, PlaceLabel(tool));
-        Set("Remove", true, Keys.Alt ? "$paintbrush_hint_clear_connected" : "$paintbrush_hint_clear");
+        Set("Remove", true, RemoveLabel());
         Set("BuildMenu", true, "$paintbrush_hint_menu");
         Set("AltPlace", false, null);
         Set("Snap", false, null);
@@ -192,13 +192,51 @@ internal static class BrushKeyHints
     /// </summary>
     private static string PlaceLabel(BrushTool tool)
     {
-        bool alt = Keys.Alt;
         return tool switch
         {
-            BrushTool.Paint when alt => "$paintbrush_hint_paint_connected",
-            BrushTool.Paint => "$paintbrush_hint_paint",
-            _ when Keys.Shift => "$paintbrush_hint_pick_vanilla",
+            BrushTool.Paint => ReachNow() switch
+            {
+                Reach.Connected => "$paintbrush_hint_paint_connected",
+                Reach.Type => "$paintbrush_hint_paint_type",
+                Reach.TypeInBuild => "$paintbrush_hint_paint_type_build",
+                Reach.Selection => "$paintbrush_hint_paint_selection",
+                _ => "$paintbrush_hint_paint",
+            },
+            _ when Keys.Shift && !Keys.Alt => "$paintbrush_hint_pick_vanilla",
             _ => "$paintbrush_hint_pick",
+        };
+    }
+
+    /// <summary>Middle-click clears the paint from the pieces the click reaches, with any tool.</summary>
+    private static string RemoveLabel()
+    {
+        return ReachNow() switch
+        {
+            Reach.Connected => "$paintbrush_hint_clear_connected",
+            Reach.Type => "$paintbrush_hint_clear_type",
+            Reach.TypeInBuild => "$paintbrush_hint_clear_type_build",
+            Reach.Selection => "$paintbrush_hint_clear_selection",
+            _ => "$paintbrush_hint_clear",
+        };
+    }
+
+    /// <summary>What a click on the piece aimed at reaches now (see <see cref="BrushTools.ReachOf"/>).</summary>
+    private static Reach ReachNow()
+    {
+        return BrushTools.ReachOf(Player.m_localPlayer != null ? Player.m_localPlayer.GetHoveringPiece() : null);
+    }
+
+    /// <summary>
+    /// Left Shift: with Alt and Ctrl, every piece of the type in the build; without Alt, the eyedropper's vanilla
+    /// colour.
+    /// </summary>
+    private static string ShiftLabel(BrushTool tool)
+    {
+        return (Keys.Alt, Keys.Ctrl) switch
+        {
+            (true, true) => "$paintbrush_hint_whole_build",
+            (false, _) when tool == BrushTool.Pick => "$paintbrush_hint_pick_vanilla",
+            _ => null,
         };
     }
 

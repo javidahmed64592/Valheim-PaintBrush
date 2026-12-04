@@ -38,10 +38,10 @@ internal static class ConnectedPieces
     }
 
     /// <summary>
-    /// The start piece and every piece connected to it, nearest first. Stops at <see cref="MaxPieces"/>,
-    /// setting `limited`.
+    /// The start piece and every piece connected to it, nearest first. With `through`, only pieces it accepts are
+    /// found or passed through. Stops at <see cref="MaxPieces"/>, setting `limited`.
     /// </summary>
-    internal static List<Piece> Find(Piece start, out bool limited)
+    internal static List<Piece> Find(Piece start, out bool limited, System.Func<Piece, bool> through = null)
     {
         if (_mask == 0)
         {
@@ -79,7 +79,8 @@ internal static class ConnectedPieces
                     }
 
                     Piece other = Hits[i].GetComponentInParent<Piece>();
-                    if (other == null || !seen.Add(other) || other.GetComponent<ZNetView>() is not { } nview || !nview.IsValid())
+                    if (other == null || !seen.Add(other) || other.GetComponent<ZNetView>() is not { } nview || !nview.IsValid()
+                        || (through != null && !through(other)))
                     {
                         continue;
                     }

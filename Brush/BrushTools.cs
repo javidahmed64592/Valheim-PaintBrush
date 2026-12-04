@@ -9,6 +9,25 @@ using UnityEngine;
 
 namespace PaintBrush.Brush;
 
+/// <summary>Which pieces a click paints or clears (see <see cref="BrushTools.ReachOf"/>).</summary>
+internal enum Reach
+{
+    /// <summary>The piece aimed at.</summary>
+    Piece = 0,
+
+    /// <summary>Alt: every piece connected to it.</summary>
+    Connected = 1,
+
+    /// <summary>Alt+Ctrl: the touching pieces of its type.</summary>
+    Type = 2,
+
+    /// <summary>Alt+Ctrl+Shift: every piece of its type in the connected build.</summary>
+    TypeInBuild = 3,
+
+    /// <summary>The pieces selected with BetterHammer, when the aimed piece is one of them.</summary>
+    Selection = 4,
+}
+
 internal enum BrushTool
 {
     None = 0,
@@ -99,7 +118,10 @@ internal static class BrushTools
         Apply(player, toolItem, target, PaintColor.None);
     }
 
-    /// <summary>Paints the aimed piece (or with Alt every connected piece) with `paint`, or clears it for None.</summary>
+    /// <summary>
+    /// Paints the aimed piece with `paint`, or clears it for None, along with the other pieces the click reaches (see
+    /// <see cref="ReachOf"/>).
+    /// </summary>
     private static void Apply(Player player, ItemDrop.ItemData toolItem, Piece target, PaintColor paint)
     {
         if (!PaintedPieces.CanPaint(target))
@@ -113,13 +135,14 @@ internal static class BrushTools
             return;
         }
 
+        Reach reach = ReachOf(target);
         PaintColor previous = PaintedPieces.StoredPaint(target);
-        if (!Keys.Alt && previous == paint)
+        if (reach == Reach.Piece && previous == paint)
         {
             return;
         }
 
-        List<Piece> pieces = Keys.Alt ? Connected(player, target, paint) : [target];
+        List<Piece> pieces = reach == Reach.Piece ? [target] : Reached(player, target, reach, paint);
         if (pieces.Count == 0)
         {
             return;
@@ -147,15 +170,55 @@ internal static class BrushTools
     }
 
     /// <summary>
-    /// For Alt+Click: the aimed piece and every piece connected to it that the brush can paint, isn't behind
-    /// someone else's ward and would change. Says so when the search stopped at Max Connected Pieces, or when
-    /// warded pieces were left out.
+    /// Which pieces a click on `target` reaches, with the modifiers held now. The keys are BetterHammer's for
+    /// selecting: Alt for every connected piece, Alt+Ctrl for the touching pieces of the target's type, Alt+Ctrl+Shift
+    /// for every piece of its type in the connected build. Without Alt, a piece selected with BetterHammer reaches the
+    /// whole selection.
     /// </summary>
-    private static List<Piece> Connected(Player player, Piece target, PaintColor paint)
+    internal static Reach ReachOf(Piece target)
+    {
+        return (Keys.Alt, Keys.Ctrl, Keys.Shift) switch
+        {
+            (true, true, true) => Reach.TypeInBuild,
+            (true, true, false) => Reach.Type,
+            (true, false, _) => Reach.Connected,
+            _ when HammerBridge.IsSelected(target) => Reach.Selection,
+            _ => Reach.Piece,
+        };
+    }
+
+    /// <summary>
+    /// Every piece a click on `target` reaches, before checking which can be painted: a piece's type is its build menu
+    /// category (see <see cref="HammerBridge.TypeOf"/>).
+    /// </summary>
+    internal static List<Piece> Gather(Piece target, Reach reach, out bool limited)
+    {
+        limited = false;
+        int type = reach is Reach.Type or Reach.TypeInBuild ? HammerBridge.TypeOf(target) : 0;
+        bool SameType(Piece piece)
+        {
+            return HammerBridge.TypeOf(piece) == type;
+        }
+
+        return reach switch
+        {
+            Reach.Connected => ConnectedPieces.Find(target, out limited),
+            Reach.Type => ConnectedPieces.Find(target, out limited, SameType),
+            Reach.TypeInBuild => ConnectedPieces.Find(target, out limited).FindAll(SameType),
+            Reach.Selection => HammerBridge.Selection(),
+            _ => [target],
+        };
+    }
+
+    /// <summary>
+    /// The pieces a click reaches that the brush can paint, aren't behind someone else's ward and would change. Says
+    /// how many, and when the search stopped at Max Connected Pieces or warded pieces were left out.
+    /// </summary>
+    private static List<Piece> Reached(Player player, Piece target, Reach reach, PaintColor paint)
     {
         List<Piece> pieces = [];
         int warded = 0;
-        List<Piece> found = ConnectedPieces.Find(target, out bool limited);
+        List<Piece> found = Gather(target, reach, out bool limited);
         for (int i = 0; i < found.Count; i++)
         {
             Piece piece = found[i];
@@ -174,7 +237,15 @@ internal static class BrushTools
         }
 
         string count = pieces.Count.ToString(CultureInfo.InvariantCulture);
-        string message = paint.IsNone ? "$paintbrush_msg_cleared_connected" : "$paintbrush_msg_painted_connected";
+        string message = (reach, paint.IsNone) switch
+        {
+            (Reach.Selection, true) => "$paintbrush_msg_cleared_selection",
+            (Reach.Selection, false) => "$paintbrush_msg_painted_selection",
+            (Reach.Type or Reach.TypeInBuild, true) => "$paintbrush_msg_cleared_type",
+            (Reach.Type or Reach.TypeInBuild, false) => "$paintbrush_msg_painted_type",
+            (_, true) => "$paintbrush_msg_cleared_connected",
+            _ => "$paintbrush_msg_painted_connected",
+        };
         player.Message(MessageHud.MessageType.TopLeft, Localization.instance.Localize(message, count));
         if (limited)
         {

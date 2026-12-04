@@ -13,6 +13,8 @@ internal static class Keys
 
     public static bool Shift => Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 
+    public static bool Ctrl => Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+
     /// <summary>
     /// Whether a menu, chat, console or text field has the keyboard.
     /// </summary>

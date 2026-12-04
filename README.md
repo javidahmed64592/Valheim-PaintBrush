@@ -14,7 +14,9 @@ Paint your buildings: a paint brush, taken out with one key, colours built piece
 - **Palettes**: Save colours by dragging them onto a palette, switch between palettes, build on the built-in ones, and share them with a code.
 - **Wood and stone stay wood and stone**: The paint keeps the grain and texture of every piece, and dark pieces can still be painted light.
 - **Pick colour**: Take the colour of any piece, painted or not.
-- **Connected pieces**: Paint or clear a whole building in one click with `Alt+Left-Click` or `Alt+Middle-Click`.
+- **Connected pieces**: Paint or clear a whole building in one click with `Alt+Left-Click` or `Alt+Middle-Click`, or just one type of piece in it with `Ctrl` too, such as all its stairs.
+- **Paint as you build**: Tick it in the brush menu and the pieces you build come out in the brush's colour.
+- **Works with BetterHammer**: Click a piece you selected with [BetterHammer](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHammer/) to paint or clear the whole selection.
 - **Undo and redo**: Undo painting with `Ctrl+Z` and redo it with `Ctrl+Y`.
 
 ## Paint Menu
@@ -24,6 +26,7 @@ Paint your buildings: a paint brush, taken out with one key, colours built piece
 ![Paint Menu](https://github.com/javidahmed64592/Valheim-PaintBrush/raw/main/images/paint_menu.png)
 
 - **Paint** colours the piece you click with the colour and strength set in the picker.
+- **Paint as you build**, under the colour square: while it's ticked, every piece you build takes the brush's colour, and the placement ghost shows it first.
 - **Pick colour** is an eyedropper: it takes the paint of the piece you click, or its vanilla colour if it isn't painted, then switches back to Paint. `Shift+Left-Click` always takes the vanilla colour.
 
 Choose a colour with the colour square and hue bar, the R, G and B sliders, or by typing its numbers or hex code.
@@ -84,10 +87,15 @@ Each character remembers which palette it used, and saves its own colour and rec
 | `Middle-Click` | Clear the paint from the piece you aim at, so it looks vanilla again. |
 | `Alt+Left-Click` | Paint the piece and every piece connected to it. Hold `Alt` to preview it first. |
 | `Alt+Middle-Click` | Clear the paint from the piece and every piece connected to it. |
+| `Alt+Ctrl+Left-Click` / `Middle-Click` | Paint or clear the touching pieces of the same type, such as one staircase or one floor. |
+| `Alt+Ctrl+Shift+Left-Click` / `Middle-Click` | Paint or clear every piece of the same type in the connected build, such as all the stairs in a house. |
 | `Ctrl+Z` | Undo the last painting or clearing. |
 | `Ctrl+Y` | Redo the last painting or clearing you undid. |
 
 - Painting needs access to the area, like building: pieces inside someone else's ward can't be painted, and `Alt` leaves them out.
+- A piece's type is its build menu category (floors, walls, stairs, furniture and so on), as in BetterHammer, so floors made of different pieces count as one type. Without BetterHammer, the game's own categories are used.
+- With pieces selected in BetterHammer, clicking one of them paints or clears the whole selection, which glows while the brush is out. Other pieces are painted one at a time as usual.
+- Paint as you build only paints pieces you choose in the build menu: a saved copy placed with BetterHammer keeps its own paint, as does a piece copied with its paint.
 - Pieces count as connected when they touch, as in [BetterHammer](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHammer/)'s connected selection. One click paints at most 1000 pieces by default.
 - The history holds 50 actions by default and lasts until you log out.
 

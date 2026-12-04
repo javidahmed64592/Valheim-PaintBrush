@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Paint one type of piece:** `Alt+Ctrl` paints or clears the touching pieces of the type you aim at, and `Alt+Ctrl+Shift` every piece of that type in the connected build, with the same keys as BetterHammer's selection. A piece's type is its build menu category.
+- **Paint BetterHammer's selection:** clicking a selected piece paints or clears the whole selection, which glows while the brush is out (needs BetterHammer with its API).
+- **Paint as you build:** a toggle in the brush menu paints every piece you build in the brush's colour, previewed on the placement ghost. Saved per character.
 - **Middle-Click clears paint**, replacing the Clear paint tool: left-click paints and middle-click takes the paint off, as the hammer builds and removes. `Alt+Middle-Click` clears every connected piece. It works with the eyedropper selected too.
 - **Keyhints laid out like BetterHammer's and BetterHoe's:** the modifiers on the left (`Left Alt` for connected pieces, `Left Shift` for the eyedropper's vanilla colour), the mouse buttons along the bottom, changing while a modifier is held to say what each does with it (such as **Paint connected pieces** with `Alt`), and undo and redo at the bottom right.
 

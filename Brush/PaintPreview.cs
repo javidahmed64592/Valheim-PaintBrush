@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 
-using PaintBrush.Core;
 using PaintBrush.Painting;
 
 namespace PaintBrush.Brush;
@@ -15,7 +14,7 @@ internal static class PaintPreview
     private static readonly List<Piece> Group = [];
     private static Piece _target;
     private static BrushTool _tool;
-    private static bool _connected;
+    private static Reach _reach;
 
     /// <summary>
     /// The last paintable piece the brush was aimed at, or null.
@@ -31,16 +30,17 @@ internal static class PaintPreview
             hovered = null;
         }
 
-        // Holding Alt with Paint previews every connected piece the click would change.
-        bool connected = hovered != null && tool == BrushTool.Paint && Keys.Alt;
-        if (hovered != _target || connected != _connected || tool != _tool)
+        // With Paint, previews every piece the click would change: the connected pieces or those of a type with Alt,
+        // or BetterHammer's selection when the piece is selected.
+        Reach reach = hovered != null && tool == BrushTool.Paint ? BrushTools.ReachOf(hovered) : Reach.Piece;
+        if (hovered != _target || reach != _reach || tool != _tool)
         {
             ClearGroup();
             _target = hovered;
-            _connected = connected;
-            if (connected)
+            _reach = reach;
+            if (reach != Reach.Piece)
             {
-                foreach (Piece piece in ConnectedPieces.Find(hovered, out _))
+                foreach (Piece piece in BrushTools.Gather(hovered, reach, out _))
                 {
                     if (PaintedPieces.CanPaint(piece) && PrivateArea.CheckAccess(piece.transform.position, 0f, flash: false))
                     {

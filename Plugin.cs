@@ -65,9 +65,13 @@ public class PaintBrushPlugin : BaseUnityPlugin
         {
             PaintHistory.UpdateKeys(player);
             BrushTools.UpdateRemove(player);
+
+            // BetterHammer's selection can be painted, so it stays lit while the brush is out.
+            HammerBridge.ShowSelection();
         }
 
         PaintPreview.Update(player);
+        AutoPaint.UpdateGhost(player);
         PaintedPieces.Update();
         PaintPanel.Update(player);
     }
