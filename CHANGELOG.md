@@ -6,7 +6,7 @@
 - **Paint BetterHammer's selection:** clicking a selected piece paints or clears the whole selection, which glows while the brush is out.
 - **Paint as you build:** a toggle in the brush menu paints every piece you build in the brush's colour, previewed on the placement ghost.
 - **Middle-Click clears paint**, in place of the Clear paint tool, as the hammer builds with left-click and removes with middle-click. `Alt+Middle-Click` clears every connected piece.
-- **Keyhints follow the keys you hold**, laid out like BetterHammer's and BetterHoe's.
+- **Keyhints follow the keys you hold**, laid out like BetterHammer's and BetterHoe's, in the same place with the same spacing, so they don't move when you switch tools.
 
 ## 0.5.1
 
