@@ -45,6 +45,16 @@ public class PaintBrushPlugin : BaseUnityPlugin
         _harmony?.UnpatchSelf();
     }
 
+    /// <summary>After every Update, so the ghost's paint isn't undone by another mod painting ghosts in its own.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "Unity message")]
+    private void LateUpdate()
+    {
+        if (SafePatcher.ModEnabled)
+        {
+            AutoPaint.UpdateGhost(Player.m_localPlayer);
+        }
+    }
+
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "Unity message")]
     private void Update()
     {
@@ -65,6 +75,9 @@ public class PaintBrushPlugin : BaseUnityPlugin
         {
             PaintHistory.UpdateKeys(player);
             BrushTools.UpdateRemove(player);
+
+            // BetterHammer's selection can be painted, so it stays lit while the brush is out.
+            HammerBridge.ShowSelection();
         }
 
         PaintPreview.Update(player);

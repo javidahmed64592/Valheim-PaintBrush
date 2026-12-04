@@ -43,6 +43,12 @@ internal sealed class GhostPaint : MonoBehaviour
         ghost.Set(paint);
     }
 
+    /// <summary>The paint the object shows, or None.</summary>
+    public static PaintColor Current(GameObject target)
+    {
+        return target != null && target.TryGetComponent(out GhostPaint ghost) && ghost._painted != null ? ghost._paint : PaintColor.None;
+    }
+
     /// <summary>
     /// Releases the paint of objects destroyed without OnDestroy running. Called every frame; cheap.
     /// </summary>

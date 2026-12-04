@@ -81,6 +81,7 @@ internal static class PaintPanel
     private static RectTransform _squareKnob;
     private static RectTransform _hueMarker;
     private static InputField _hex;
+    private static Image _autoPaintTick;
     private static Image _current;
     private static RectTransform _paletteArea;
     private static RawImage _vanilla;
@@ -247,6 +248,11 @@ internal static class PaintPanel
         }
 
         _shownVersion = BrushState.Version;
+        if (_autoPaintTick != null)
+        {
+            _autoPaintTick.enabled = BrushState.AutoPaint;
+        }
+
         _updating = true;
         try
         {
@@ -361,6 +367,7 @@ internal static class PaintPanel
         CreatePreview();
         CreateSwatches();
         CreateShades();
+        CreateAutoPaint();
         DragGhost.Init(_root);
         return true;
     }
@@ -581,6 +588,33 @@ internal static class PaintPanel
             };
             swatch.DragColor = () => BrushState.Shade(index);
             ShadeSwatches[i] = swatch;
+        }
+    }
+
+    /// <summary>
+    /// Paint as you build, a checkbox under the colour square: while it's ticked, pieces built take the brush's
+    /// colour (see <see cref="AutoPaint"/>).
+    /// </summary>
+    private static void CreateAutoPaint()
+    {
+        const float y = 272f;
+        const float size = 26f;
+        Image box = Image(_root, "AutoPaint", 0f, y, size, size, EmptySlot, White);
+        Swatch.Style(box.gameObject.AddComponent<Outline>());
+        _autoPaintTick = Image(box.transform, "Tick", 6f, 6f, size - 12f, size - 12f, LabelColor, White);
+        _autoPaintTick.raycastTarget = false;
+        Text label = Label(_root, "$paintbrush_panel_auto_paint", size + 10f, y - 3f, 250f, size + 6f, TextColor, 16);
+        label.raycastTarget = true;
+        foreach (Graphic target in new Graphic[] { box, label })
+        {
+            HoverButton button = target.gameObject.AddComponent<HoverButton>();
+            button.Clicked = () => BrushState.SetAutoPaint(!BrushState.AutoPaint);
+            if (target == label)
+            {
+                button.Target = label;
+                button.Normal = TextColor;
+                button.Hover = Color.white;
+            }
         }
     }
 

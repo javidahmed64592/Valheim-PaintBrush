@@ -34,6 +34,7 @@ internal static class BrushState
 
     private const string PaletteNameKey = "PaintBrush_PaletteName";
     private const string RecentKey = "PaintBrush_Recent";
+    private const string AutoPaintKey = "PaintBrush_AutoPaint";
 
     private static Player _loadedFor;
 
@@ -45,6 +46,9 @@ internal static class BrushState
     /// 0-100%. 0% paints nothing.
     /// </summary>
     public static int Strength { get; private set; } = 80;
+
+    /// <summary>Paint as you build: pieces built take the brush's colour (see <see cref="Painting.AutoPaint"/>).</summary>
+    public static bool AutoPaint { get; private set; }
 
     /// <summary>
     /// The slots of the palette in use. Change them through <see cref="PaletteLibrary"/>.
@@ -215,6 +219,15 @@ internal static class BrushState
         return a.r == b.r && a.g == b.g && a.b == b.b;
     }
 
+    public static void SetAutoPaint(bool on)
+    {
+        if (AutoPaint != on)
+        {
+            AutoPaint = on;
+            Changed();
+        }
+    }
+
     private static void Changed()
     {
         Version++;
@@ -240,6 +253,7 @@ internal static class BrushState
             }
         }
 
+        AutoPaint = data.TryGetValue(AutoPaintKey, out string autoPaint) && autoPaint == "1";
         Recent.Clear();
         if (data.TryGetValue(RecentKey, out string recent))
         {
@@ -307,6 +321,7 @@ internal static class BrushState
             Strength.ToString(CultureInfo.InvariantCulture));
 
         data[PaletteNameKey] = PaletteLibrary.Active.Name;
+        data[AutoPaintKey] = AutoPaint ? "1" : "0";
 
         string[] recent = new string[Recent.Count];
         for (int i = 0; i < Recent.Count; i++)
