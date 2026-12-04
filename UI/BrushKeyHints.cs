@@ -39,12 +39,19 @@ internal static class BrushKeyHints
     private const string RedoKey = "@redo";
     private const float LabelFontSize = 16f;
     private const float KeyHeight = 32f;
-    private const float RowSpacing = 16f;
+    private const float RowSpacing = 12f;
+
+    /// <summary>
+    /// The left panel's label column is at least this wide, so its keys start in the same place in all three mods.
+    /// The layout is shared with BetterHammer and BetterHoe (row spacing and height, the left panel's place and label
+    /// width, the right panel's place), so the panels stay put when switching tools.
+    /// </summary>
+    private const float LeftLabelMinWidth = 230f;
 
     /// <summary>
     /// Space between the right panel and the vanilla row under it.
     /// </summary>
-    private const float Gap = 16f;
+    private const float Gap = 12f;
 
     /// <summary>
     /// The left panel's top left corner, in HUD units from the screen's top left corner, as BetterHammer's and
@@ -289,7 +296,7 @@ internal static class BrushKeyHints
             hint.LabelText.alignment = TextAlignmentOptions.Right;
             hint.ShownLabel = null;
 
-            Transform keys = CreateKeyGroup(item.transform, rowLayout);
+            Transform keys = CreateKeyGroup(item.transform, rowLayout, hint.Side);
             string[] keyNames = ExpandShortcuts(hint.Keys);
             for (int i = 0; i < keyNames.Length; i++)
             {
@@ -369,13 +376,13 @@ internal static class BrushKeyHints
     /// <summary>
     /// The keys of a row in their own group, laid out like a vanilla hint, starting from the left.
     /// </summary>
-    private static Transform CreateKeyGroup(Transform row, HorizontalLayoutGroup template)
+    private static Transform CreateKeyGroup(Transform row, HorizontalLayoutGroup template, Side side)
     {
         GameObject group = new("Keys", typeof(RectTransform));
         group.transform.SetParent(row, false);
         HorizontalLayoutGroup layout = group.AddComponent<HorizontalLayoutGroup>();
         layout.spacing = template.spacing;
-        layout.childAlignment = TextAnchor.MiddleLeft;
+        layout.childAlignment = side == Side.Left ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
         layout.childControlWidth = template.childControlWidth;
         layout.childControlHeight = template.childControlHeight;
         layout.childForceExpandWidth = false;
@@ -388,45 +395,78 @@ internal static class BrushKeyHints
     }
 
     /// <summary>
-    /// Gives each panel's labels and key groups the same widths, so labels line up on the right and keys on the left.
+    /// The left panel's labels get the width of its widest label (at least <see cref="LeftLabelMinWidth"/>) and its key
+    /// boxes the width of its widest, so its keys line up in a column in the same place as BetterHammer's and
+    /// BetterHoe's. The right panel's rows keep their own widths, right-aligned, as theirs do.
     /// </summary>
     private static void EqualiseWidths()
     {
-        for (int side = 0; side < 2; side++)
+        float labelWidth = LeftLabelMinWidth;
+        float boxWidth = 0f;
+        TextMeshProUGUI measure = Hints.Count > 0 ? Hints[0].LabelText : null;
+        if (measure != null)
         {
-            for (int part = 0; part < 2; part++)
+            // The label with the most letters isn't always the widest, so measure every label.
+            foreach (string token in PanelLabels[(int)Side.Left])
             {
-                float width = 0f;
-                foreach (Hint hint in Hints)
-                {
-                    if ((int)hint.Side == side)
-                    {
-                        width = Mathf.Max(width, LayoutUtility.GetPreferredWidth((RectTransform)hint.Group.transform.GetChild(part)));
-                    }
-                }
+                labelWidth = Mathf.Max(labelWidth, measure.GetPreferredValues(Localization.instance.Localize(token)).x);
+            }
+        }
 
-                // The label with the most letters isn't always the widest, so measure every label.
-                if (part == 0 && Hints.Count > 0)
+        foreach (Hint hint in Hints)
+        {
+            if (hint.Side == Side.Left)
+            {
+                foreach (Transform box in KeyBoxes(hint))
                 {
-                    TextMeshProUGUI measure = Hints[0].LabelText;
-                    foreach (string token in PanelLabels[side])
-                    {
-                        width = Mathf.Max(width, measure.GetPreferredValues(Localization.instance.Localize(token)).x);
-                    }
-                }
-
-                foreach (Hint hint in Hints)
-                {
-                    if ((int)hint.Side == side)
-                    {
-                        GameObject child = hint.Group.transform.GetChild(part).gameObject;
-                        LayoutElement layout = child.GetComponent<LayoutElement>() ?? child.AddComponent<LayoutElement>();
-                        layout.minWidth = width;
-                        layout.preferredWidth = width;
-                    }
+                    boxWidth = Mathf.Max(boxWidth, LayoutUtility.GetPreferredWidth((RectTransform)box));
                 }
             }
         }
+
+        foreach (Hint hint in Hints)
+        {
+            if (hint.Side != Side.Left)
+            {
+                continue;
+            }
+
+            SetWidth(hint.LabelText.gameObject, labelWidth);
+            foreach (Transform box in KeyBoxes(hint))
+            {
+                LayoutElement layout = box.GetComponent<LayoutElement>() ?? box.gameObject.AddComponent<LayoutElement>();
+                layout.minWidth = boxWidth;
+            }
+        }
+    }
+
+    /// <summary>The row's group of keys: its child that isn't the label.</summary>
+    private static RectTransform KeyGroup(Hint hint)
+    {
+        Transform row = hint.Group.transform;
+        return (RectTransform)(row.GetChild(0) == hint.LabelText.transform ? row.GetChild(1) : row.GetChild(0));
+    }
+
+    private static void SetWidth(GameObject part, float width)
+    {
+        LayoutElement layout = part.GetComponent<LayoutElement>() ?? part.AddComponent<LayoutElement>();
+        layout.minWidth = width;
+        layout.preferredWidth = width;
+    }
+
+    /// <summary>The boxed keys of a row (not the "+" between them).</summary>
+    private static List<Transform> KeyBoxes(Hint hint)
+    {
+        List<Transform> boxes = [];
+        foreach (Transform child in KeyGroup(hint))
+        {
+            if (child.GetComponent<Image>() != null)
+            {
+                boxes.Add(child);
+            }
+        }
+
+        return boxes;
     }
 
     private static string LongestLabel()
