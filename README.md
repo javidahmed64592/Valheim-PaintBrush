@@ -19,6 +19,16 @@ Paint your buildings: a paint brush, taken out with one key, colours built piece
 - **Works with BetterHammer**: Click a piece you selected with [BetterHammer](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHammer/) to paint or clear the whole selection.
 - **Undo and redo**: Undo painting with `Ctrl+Z` and redo it with `Ctrl+Y`.
 
+## Building With BetterHammer, BetterHoe and PaintBrush
+
+These three mods are made to be used together to build tidy bases that look the way you want, and they work the same way: the same modifier keys, the same keyhints and the same grid.
+
+- **[BetterHammer](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHammer/)** builds and arranges: a sectioned build menu, a build grid, and selecting, copying and moving pieces, including every piece of one type.
+- **[BetterHoe](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHoe/)** shapes the ground on the same grid: mark the ground under a building selected with the hammer and level it in one click, with `Shift` snapping the height to the hammer's grid.
+- **[PaintBrush](https://thunderstore.io/c/valheim/p/Aestelwen/PaintBrush/)** colours it all: paint the hammer's selection, one type of piece, or every piece as you build it.
+
+Each one works on its own, and the parts that use another turn on when it's installed.
+
 ## Paint Menu
 
 `Right-Click` with the brush out opens the brush menu.
@@ -101,7 +111,25 @@ Each character remembers which palette it used, and saves its own colour and rec
 
 ## Keyhints
 
-While the brush is out, the key hints follow the keys you hold. They come in three sections, laid out the same way in [BetterHammer](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHammer/) and [BetterHoe](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHoe/): the modifiers on the left (`Left Alt` for connected pieces, `Left Shift` for the eyedropper's vanilla colour), the mouse buttons along the bottom (left-click uses the tool, middle-click clears the paint), which change to say what each does with the modifier held, and undo and redo at the bottom right.
+The keyhints follow the keys you hold, so they show what each key does right now rather than every combination at once. They're laid out the same way in [BetterHammer](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHammer/), [BetterHoe](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHoe/) and [PaintBrush](https://thunderstore.io/c/valheim/p/Aestelwen/PaintBrush/): the modifiers on the left, the mouse buttons along the bottom and every other key at the bottom right.
+
+### Modifiers
+
+`Left Alt` paints or clears every connected piece, adding `Ctrl` narrows it to one type of piece and `Shift` too to that type in the whole build, as BetterHammer selects. With the eyedropper, `Left Shift` picks a piece's vanilla colour.
+
+![Keyhints Modifiers](https://github.com/javidahmed64592/Valheim-PaintBrush/raw/main/images/keyhints_modifiers.png)
+
+### Mouse Buttons
+
+Left-click uses the tool, middle-click clears the paint and the scroll wheel zooms. Hold a modifier and they change to say what they reach, such as **Paint connected pieces** with `Alt`, or **Paint selection** while aiming at a piece selected with BetterHammer.
+
+![Keyhints Mouse Buttons](https://github.com/javidahmed64592/Valheim-PaintBrush/raw/main/images/keyhints_mouse.png)
+
+### Other Keys
+
+Undo and redo, shown while there's something to undo or redo.
+
+![Keyhints Other Keys](https://github.com/javidahmed64592/Valheim-PaintBrush/raw/main/images/keyhints_keys.png)
 
 ## Configuration
 
@@ -115,7 +143,7 @@ Each keybind has a key and a `Modifier` (`None`, `Shift`, `Ctrl` or `Alt`), both
 - Pieces from other mods can be painted if they use ordinary textures.
 - Works with Valheim Performance Optimizations: painted pieces are drawn normally instead of in its batches, so they show their paint.
 - Works alongside [BetterHammer](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHammer/) and [BetterHoe](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHoe/): `B` takes out the hammer, `N` the hoe and `O` the brush.
-- With BetterHammer 1.4.0 or later, paint goes wherever its pieces do: saved copies keep it, ghosts show it while moving or placing, and undo puts it back.
+- With BetterHammer 1.4.0 or later, paint goes wherever its pieces do: saved copies keep it, ghosts show it while moving or placing, and undo puts it back. Painting its selection, and pieces' types following its build menu, need BetterHammer 1.6.0 or later.
 - Works with [BetterCamera](https://thunderstore.io/c/valheim/p/Aestelwen/BetterCamera/)'s photo mode: take out the brush there, or press `O`, to paint from the free camera.
 - If a game update breaks part of the mod, that part turns off on its own and the log says which one; the rest keeps working.
 - This mod has not been tested with a gamepad, only with keyboard and mouse.

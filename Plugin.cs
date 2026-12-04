@@ -19,7 +19,7 @@ public class PaintBrushPlugin : BaseUnityPlugin
 {
     public const string PluginGUID = "javidahmed64592.paintbrush";
     public const string PluginName = "Paint Brush";
-    public const string PluginVersion = "0.5.1";
+    public const string PluginVersion = "1.0.0";
 
     private Harmony _harmony;
 
