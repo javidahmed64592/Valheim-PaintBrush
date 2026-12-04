@@ -26,6 +26,7 @@ internal static class HammerBridge
     private static Func<Piece, bool> _isSelected;
     private static Func<Piece, int> _typeOf;
     private static Action _showSelection;
+    private static Func<bool> _movingOrPlacingCopy;
 
     /// <summary>
     /// The game's usage tags from the most specific, as BetterHammer's build menu orders them: a piece's type is the
@@ -87,6 +88,15 @@ internal static class HammerBridge
         return (int)piece.m_usage;
     }
 
+    /// <summary>
+    /// Whether BetterHammer's placement ghost is pieces being moved or a saved copy being placed, not a new piece. Only
+    /// known with a BetterHammer that has it in its API; false otherwise.
+    /// </summary>
+    internal static bool MovingOrPlacingCopy()
+    {
+        return Available && _movingOrPlacingCopy != null && _movingOrPlacingCopy();
+    }
+
     /// <summary>Keeps BetterHammer's selection glowing this frame, while the brush is out to paint it.</summary>
     internal static void ShowSelection()
     {
@@ -124,5 +134,12 @@ internal static class HammerBridge
         _typeOf = (Func<Piece, int>)Delegate.CreateDelegate(typeof(Func<Piece, int>), typeOf);
         _showSelection = (Action)Delegate.CreateDelegate(typeof(Action), showSelection);
         _selection = (Func<List<Piece>>)Delegate.CreateDelegate(typeof(Func<List<Piece>>), selection);
+
+        // Added to the API later, so it may be missing.
+        MethodInfo moving = api.GetMethod("IsMovingOrPlacingCopy", BindingFlags.Public | BindingFlags.Static);
+        if (moving != null)
+        {
+            _movingOrPlacingCopy = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), moving);
+        }
     }
 }

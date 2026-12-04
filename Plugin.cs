@@ -45,6 +45,16 @@ public class PaintBrushPlugin : BaseUnityPlugin
         _harmony?.UnpatchSelf();
     }
 
+    /// <summary>After every Update, so the ghost's paint isn't undone by another mod painting ghosts in its own.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "Unity message")]
+    private void LateUpdate()
+    {
+        if (SafePatcher.ModEnabled)
+        {
+            AutoPaint.UpdateGhost(Player.m_localPlayer);
+        }
+    }
+
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "Unity message")]
     private void Update()
     {
@@ -71,7 +81,6 @@ public class PaintBrushPlugin : BaseUnityPlugin
         }
 
         PaintPreview.Update(player);
-        AutoPaint.UpdateGhost(player);
         PaintedPieces.Update();
         PaintPanel.Update(player);
     }

@@ -65,8 +65,10 @@ internal static class AutoPaint
     }
 
     /// <summary>
-    /// Every frame: shows the brush's paint on the placement ghost while the toggle is on, for a piece of the game's
-    /// that can be painted. A ghost that already shows other paint (BetterHammer's, for a copied piece) is left alone.
+    /// Every frame, late so it comes after other mods' Update: shows the brush's paint on the placement ghost while the
+    /// toggle is on, for a piece of the game's that can be painted. A ghost that already shows other paint
+    /// (BetterHammer's, for a copied piece) is left alone, as is BetterHammer's ghost for moving pieces or placing a
+    /// saved copy.
     /// </summary>
     public static void UpdateGhost(Player player)
     {
@@ -113,7 +115,8 @@ internal static class AutoPaint
     /// <summary>The toggle is on, and the player is building one of the game's pieces that takes paint.</summary>
     private static bool Wanted(Player player)
     {
-        if (!BrushState.AutoPaint || !SafePatcherOn() || !player.InPlaceMode() || player.InRepairMode())
+        if (!BrushState.AutoPaint || !SafePatcherOn() || !player.InPlaceMode() || player.InRepairMode()
+            || Core.HammerBridge.MovingOrPlacingCopy())
         {
             return false;
         }
