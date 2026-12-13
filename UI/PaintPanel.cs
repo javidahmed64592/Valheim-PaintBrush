@@ -87,10 +87,8 @@ internal static class PaintPanel
     public static void Update(Player player)
     {
         BuildUi ui = Hud.instance != null ? Hud.instance.m_buildUi : null;
-        bool show = player != null
-            && ui != null
-            && Hud.IsPieceSelectionVisible()
-            && BrushPrefabs.IsBrushTable(ui.m_currentBuildTool);
+        bool brush = player != null && ui != null && BrushPrefabs.IsBrushTable(ui.m_currentBuildTool);
+        bool show = brush && Hud.IsPieceSelectionVisible();
 
         if (!show)
         {
@@ -100,7 +98,10 @@ internal static class PaintPanel
             }
 
             PresetBar.Close();
-            HideGrid(null);
+
+            // The grid stays hidden while the brush is out, so it never shows for a frame as the menu opens.
+            RectTransform view = brush ? ui.m_pieceView : null;
+            HideGrid(view != null && view.rect.height > Height ? view : null);
             SetBlocking(false);
             return;
         }
@@ -159,7 +160,7 @@ internal static class PaintPanel
 
     /// <summary>
     /// Hides the menu's grid while the brush menu is open: the brush has only its Paint tool, so the menu is just the
-    /// panel. The window gets shorter (from the bottom) to fit the panel, as it fitted the grid. Undoes both when the
+    /// panel. The window gets shorter (staying centred) to fit the panel, as it fitted the grid. Undoes both when the
     /// menu closes (pass null). The changes are relative, so they add to whatever other mods (BetterHammer's menu
     /// size) did.
     /// </summary>
@@ -181,7 +182,6 @@ internal static class PaintPanel
         if (_resizedWindow != null)
         {
             _resizedWindow.sizeDelta += new Vector2(0f, _shrink);
-            _resizedWindow.anchoredPosition -= new Vector2(0f, _shrink / 2f);
             _resizedWindow = null;
         }
 
@@ -200,13 +200,12 @@ internal static class PaintPanel
         _hiddenGroup.blocksRaycasts = false;
 
         // The grid stretches with the window, so shrinking the window by the room left under the panel ends the
-        // panel where the grid ended. The window is centred, so moving it up by half keeps its top where it was.
+        // panel where the grid ended. The window is centred, so it shrinks from both ends and stays centred.
         _resizedWindow = view.GetComponentInParent<BuildUi>()?.transform.Find("bar") as RectTransform;
         if (_resizedWindow != null)
         {
             _shrink = view.rect.height - Height;
             _resizedWindow.sizeDelta -= new Vector2(0f, _shrink);
-            _resizedWindow.anchoredPosition += new Vector2(0f, _shrink / 2f);
         }
     }
 
