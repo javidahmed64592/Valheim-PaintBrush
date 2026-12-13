@@ -77,6 +77,7 @@ internal static class PaintPanel
     private static bool _hiddenInteractable;
     private static bool _hiddenBlocksRaycasts;
     private static RectTransform _resizedWindow;
+    private static Vector2 _shrunkSize;
     private static float _shrink;
 
     private static int _shownVersion = -1;
@@ -99,9 +100,10 @@ internal static class PaintPanel
 
             PresetBar.Close();
 
-            // The grid stays hidden while the brush is out, so it never shows for a frame as the menu opens.
-            RectTransform view = brush ? ui.m_pieceView : null;
-            HideGrid(view != null && view.rect.height > Height ? view : null);
+            // The grid stays hidden while the brush is out, so it never shows for a frame as the menu opens. The
+            // window goes back to its size while the menu is closed: BetterHammer sizes it again as it opens.
+            HideGrid(brush ? ui.m_pieceView : null);
+            ShrinkWindow(null, null);
             SetBlocking(false);
             return;
         }
@@ -159,10 +161,21 @@ internal static class PaintPanel
     }
 
     /// <summary>
-    /// Hides the menu's grid while the brush menu is open: the brush has only its Paint tool, so the menu is just the
-    /// panel. The window gets shorter (staying centred) to fit the panel, as it fitted the grid. Undoes both when the
-    /// menu closes (pass null). The changes are relative, so they add to whatever other mods (BetterHammer's menu
-    /// size) did.
+    /// Fits the menu to the brush as it opens: called after BetterHammer has sized the window, so the window is
+    /// already short the first time it shows.
+    /// </summary>
+    public static void MenuOpened(BuildUi ui)
+    {
+        if (ui != null && BrushPrefabs.IsBrushTable(ui.m_currentBuildTool))
+        {
+            HideGrid(ui.m_pieceView);
+            ShrinkWindow(ui, ui.m_pieceView);
+        }
+    }
+
+    /// <summary>
+    /// Hides the menu's grid while the brush is out (pass null to show it again): the brush has only its Paint tool,
+    /// so the menu is just the panel.
     /// </summary>
     private static void HideGrid(RectTransform view)
     {
@@ -179,12 +192,6 @@ internal static class PaintPanel
             _hiddenGroup = null;
         }
 
-        if (_resizedWindow != null)
-        {
-            _resizedWindow.sizeDelta += new Vector2(0f, _shrink);
-            _resizedWindow = null;
-        }
-
         _hiddenView = view;
         if (view == null)
         {
@@ -198,15 +205,44 @@ internal static class PaintPanel
         _hiddenGroup.alpha = 0f;
         _hiddenGroup.interactable = false;
         _hiddenGroup.blocksRaycasts = false;
+    }
 
-        // The grid stretches with the window, so shrinking the window by the room left under the panel ends the
-        // panel where the grid ended. The window is centred, so it shrinks from both ends and stays centred.
-        _resizedWindow = view.GetComponentInParent<BuildUi>()?.transform.Find("bar") as RectTransform;
+    /// <summary>
+    /// Makes the window shorter to fit the panel while the brush menu is open (pass nulls to undo). The grid stretches
+    /// with the window, so shrinking the window by the room left under the panel ends the window where the panel
+    /// ends; the window is centred, so it shrinks from both ends and stays centred. The change is relative, so it
+    /// adds to BetterHammer's size. If something sizes the window again (BetterHammer does each time the menu
+    /// opens), the old change is gone, so it's made again rather than undone.
+    /// </summary>
+    private static void ShrinkWindow(BuildUi ui, RectTransform view)
+    {
+        RectTransform window = ui != null && view != null ? ui.transform.Find("bar") as RectTransform : null;
         if (_resizedWindow != null)
         {
-            _shrink = view.rect.height - Height;
-            _resizedWindow.sizeDelta -= new Vector2(0f, _shrink);
+            if (_resizedWindow.sizeDelta != _shrunkSize)
+            {
+                _resizedWindow = null;
+            }
+            else if (_resizedWindow == window)
+            {
+                return;
+            }
+            else
+            {
+                _resizedWindow.sizeDelta += new Vector2(0f, _shrink);
+                _resizedWindow = null;
+            }
         }
+
+        if (window == null || view.rect.height <= Height)
+        {
+            return;
+        }
+
+        _shrink = view.rect.height - Height;
+        window.sizeDelta -= new Vector2(0f, _shrink);
+        _shrunkSize = window.sizeDelta;
+        _resizedWindow = window;
     }
 
     /// <summary>
@@ -221,6 +257,7 @@ internal static class PaintPanel
         }
 
         HideGrid(view);
+        ShrinkWindow(ui, view);
         RectTransform parent = (RectTransform)_root.parent;
         Vector3[] corners = new Vector3[4];
         view.GetWorldCorners(corners);
