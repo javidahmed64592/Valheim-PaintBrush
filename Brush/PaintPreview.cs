@@ -5,9 +5,10 @@ using PaintBrush.Painting;
 namespace PaintBrush.Brush;
 
 /// <summary>
-/// Shows the piece under the brush as it would look: with the Paint tool in the current colour, with the Clear
-/// tool as vanilla; with Alt held, every connected piece too. Moving away puts the saved paint back. Also
-/// remembers the last piece aimed at, whose texture the menu's preview uses.
+/// Shows the piece under the brush as it would look in the current colour; with Alt held, every connected piece too.
+/// While Shift+Middle-Click would copy a colour, it shows the piece as it is, so the colour to copy can be seen.
+/// Moving away puts the saved paint back. Also remembers the last piece aimed at, whose texture the menu's preview
+/// uses.
 /// </summary>
 internal static class PaintPreview
 {
@@ -62,12 +63,7 @@ internal static class PaintPreview
 
         LastAimed = _target;
 
-        // The eyedropper shows the piece as it is.
-        PaintColor? preview = tool switch
-        {
-            BrushTool.Paint => BrushState.Paint,
-            _ => null,
-        };
+        PaintColor? preview = tool == BrushTool.Paint && !BrushTools.Copying ? BrushState.Paint : null;
         foreach (Piece piece in Group)
         {
             PaintedPieces.SetPreview(piece, preview);
@@ -86,7 +82,7 @@ internal static class PaintPreview
 
     /// <summary>
     /// The game tints the piece under a build tool to show its support. That would hide the paint preview, so
-    /// it's skipped for the piece being painted. Clearing keeps it, so the piece still shows which one is aimed at.
+    /// it's skipped for the piece being painted, and for the piece whose colour Shift+Middle-Click would copy.
     /// </summary>
     public static bool HidesHighlight(WearNTear piece)
     {

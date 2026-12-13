@@ -22,10 +22,11 @@ namespace PaintBrush.UI;
 /// relabelled), and every other key at the bottom right, just above the mouse row.
 /// </para>
 /// <para>
-/// The hints follow the modifier keys held: each modifier has a row saying what it does with the selected tool
-/// (Left Alt for connected pieces, Left Shift for the eyedropper's vanilla colour), and the mouse row says what each
-/// button does with the modifiers held now: left-click uses the tool, middle-click clears the paint. The scroll wheel's hint says it zooms, as the brush's tools have nothing
-/// to rotate. The game's hints that do nothing with the brush (snap, copy, favourite) are hidden.
+/// The hints follow the modifier keys held: each modifier has a row saying what it does with the brush
+/// (Left Alt for connected pieces, Left Shift for copying a piece's colour), and the mouse row says what each button
+/// does with the modifiers held now: left-click paints, middle-click clears the paint or with Shift copies the colour.
+/// The scroll wheel's hint says it zooms, as the brush has nothing to rotate. The game's snap, copy and favourite
+/// hints are hidden: snapping and favourites do nothing with the brush, and copying shows on middle-click's hint.
 /// </para>
 /// <para>
 /// The panels are built from clones of the vanilla hint parts. A hint that doesn't apply right now is invisible but
@@ -100,7 +101,7 @@ internal static class BrushKeyHints
     /// </summary>
     private static readonly string[][] PanelLabels =
     [
-        ["$paintbrush_hint_mode_connected", "$paintbrush_hint_this_type", "$paintbrush_hint_whole_build", "$paintbrush_hint_pick_vanilla"],
+        ["$paintbrush_hint_mode_connected", "$paintbrush_hint_this_type", "$paintbrush_hint_whole_build", "$paintbrush_hint_copy_colour"],
         ["$paintbrush_hint_undo", "$paintbrush_hint_redo"],
     ];
 
@@ -150,13 +151,13 @@ internal static class BrushKeyHints
             return;
         }
 
-        Set("Place", true, PlaceLabel(tool));
+        Set("Place", true, PlaceLabel());
         Set("Remove", true, RemoveLabel());
         Set("BuildMenu", true, "$paintbrush_hint_menu");
         Set("AltPlace", false, null);
         Set("Snap", false, null);
         Set("Copy", false, null);
-        // The brush's tools are repair tools, which have no piece to rotate, so the game zooms the camera instead;
+        // The brush is a repair tool, which has no piece to rotate, so the game zooms the camera instead;
         // with the menu open the wheel scrolls the menu.
         Set("rotate", !Hud.IsPieceSelectionVisible(), "$paintbrush_hint_zoom");
         Set("Favorite", false, null);
@@ -194,30 +195,27 @@ internal static class BrushKeyHints
     }
 
     /// <summary>
-    /// The place button with the modifiers held: connected pieces with Alt, and the vanilla colour with Shift for
-    /// the eyedropper.
+    /// The place button with the modifiers held: the pieces the click reaches (see <see cref="BrushTools.ReachOf"/>).
     /// </summary>
-    private static string PlaceLabel(BrushTool tool)
+    private static string PlaceLabel()
     {
-        return tool switch
+        return ReachNow() switch
         {
-            BrushTool.Paint => ReachNow() switch
-            {
-                Reach.Connected => "$paintbrush_hint_paint_connected",
-                Reach.Type => "$paintbrush_hint_paint_type",
-                Reach.TypeInBuild => "$paintbrush_hint_paint_type_build",
-                Reach.Selection => "$paintbrush_hint_paint_selection",
-                _ => "$paintbrush_hint_paint",
-            },
-            _ when Keys.Shift && !Keys.Alt => "$paintbrush_hint_pick_vanilla",
-            _ => "$paintbrush_hint_pick",
+            Reach.Connected => "$paintbrush_hint_paint_connected",
+            Reach.Type => "$paintbrush_hint_paint_type",
+            Reach.TypeInBuild => "$paintbrush_hint_paint_type_build",
+            Reach.Selection => "$paintbrush_hint_paint_selection",
+            _ => "$paintbrush_hint_paint",
         };
     }
 
-    /// <summary>Middle-click clears the paint from the pieces the click reaches, with any tool.</summary>
+    /// <summary>
+    /// Middle-click clears the paint from the pieces the click reaches, or with Shift (and no Alt) copies the
+    /// colour of the piece aimed at.
+    /// </summary>
     private static string RemoveLabel()
     {
-        return ReachNow() switch
+        return BrushTools.Copying ? "$paintbrush_hint_copy_colour" : ReachNow() switch
         {
             Reach.Connected => "$paintbrush_hint_clear_connected",
             Reach.Type => "$paintbrush_hint_clear_type",
@@ -234,15 +232,15 @@ internal static class BrushKeyHints
     }
 
     /// <summary>
-    /// Left Shift: with Alt and Ctrl, every piece of the type in the build; without Alt, the eyedropper's vanilla
-    /// colour.
+    /// Left Shift: with Alt and Ctrl, every piece of the type in the build; without Alt, copying a piece's colour
+    /// with middle-click; with Alt alone, nothing.
     /// </summary>
-    private static string ShiftLabel(BrushTool tool)
+    private static string ShiftLabel(BrushTool _)
     {
         return (Keys.Alt, Keys.Ctrl) switch
         {
             (true, true) => "$paintbrush_hint_whole_build",
-            (false, _) when tool == BrushTool.Pick => "$paintbrush_hint_pick_vanilla",
+            (false, _) => "$paintbrush_hint_copy_colour",
             _ => null,
         };
     }

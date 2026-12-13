@@ -17,7 +17,7 @@ using static PaintBrush.UI.UiParts;
 namespace PaintBrush.UI;
 
 /// <summary>
-/// The colour picker inside the brush menu, above the tools: a saturation/value square and a hue bar, R, G, B and
+/// The colour picker that fills the brush menu in place of the grid of pieces: a saturation/value square and a hue bar, R, G, B and
 /// Strength sliders with number fields, a hex field, a preview of the last piece aimed at (vanilla and painted),
 /// the palettes (see <see cref="PresetBar"/>), the recent colours and shades of the current colour. Any colour can
 /// be dragged onto the palette, palette colours can be dragged to reorder them or off the palette to remove them. It opens and closes with the menu, and every change applies at once.
@@ -26,22 +26,6 @@ internal static class PaintPanel
 {
     private const float Width = 1004f;
     private const float Height = 316f;
-
-    /// <summary>
-    /// Space between the panel and the tools below it.
-    /// </summary>
-    private const float Gap = 18f;
-
-    /// <summary>
-    /// How far the grid of tools is moved down to make room for the panel.
-    /// </summary>
-    private const float Shift = Height + Gap;
-
-    /// <summary>
-    /// How much taller the build menu's window gets (downwards) while the brush menu is open, so the tools below the
-    /// panel fit without a scroll bar.
-    /// </summary>
-    private const float Grow = 48f;
 
     private const float SquareSize = 250f;
     private const int SquareResolution = 64;
@@ -87,8 +71,13 @@ internal static class PaintPanel
     private static RawImage _vanilla;
     private static RawImage _painted;
 
-    private static RectTransform _shiftedView;
-    private static RectTransform _grownWindow;
+    private static RectTransform _hiddenView;
+    private static CanvasGroup _hiddenGroup;
+    private static float _hiddenAlpha;
+    private static bool _hiddenInteractable;
+    private static bool _hiddenBlocksRaycasts;
+    private static RectTransform _resizedWindow;
+    private static float _shrink;
 
     private static int _shownVersion = -1;
     private static float _shownHue = -1f;
@@ -111,7 +100,7 @@ internal static class PaintPanel
             }
 
             PresetBar.Close();
-            ShiftGrid(null);
+            HideGrid(null);
             SetBlocking(false);
             return;
         }
@@ -169,46 +158,60 @@ internal static class PaintPanel
     }
 
     /// <summary>
-    /// Moves the grid of tools down by <see cref="Shift"/> and makes the window <see cref="Grow"/> taller while the
-    /// brush menu is open, and undoes both when it closes (pass null). The changes are relative, so they add to
-    /// whatever other mods (BetterHammer's toolbar) did.
+    /// Hides the menu's grid while the brush menu is open: the brush has only its Paint tool, so the menu is just the
+    /// panel. The window gets shorter (from the bottom) to fit the panel, as it fitted the grid. Undoes both when the
+    /// menu closes (pass null). The changes are relative, so they add to whatever other mods (BetterHammer's menu
+    /// size) did.
     /// </summary>
-    private static void ShiftGrid(RectTransform view)
+    private static void HideGrid(RectTransform view)
     {
-        if (_shiftedView == view)
+        if (_hiddenView == view)
         {
             return;
         }
 
-        if (_shiftedView != null)
+        if (_hiddenGroup != null)
         {
-            _shiftedView.offsetMax += new Vector2(0f, Shift);
+            _hiddenGroup.alpha = _hiddenAlpha;
+            _hiddenGroup.interactable = _hiddenInteractable;
+            _hiddenGroup.blocksRaycasts = _hiddenBlocksRaycasts;
+            _hiddenGroup = null;
         }
 
-        if (_grownWindow != null)
+        if (_resizedWindow != null)
         {
-            _grownWindow.sizeDelta -= new Vector2(0f, Grow);
-            _grownWindow.anchoredPosition += new Vector2(0f, Grow / 2f);
-            _grownWindow = null;
+            _resizedWindow.sizeDelta += new Vector2(0f, _shrink);
+            _resizedWindow.anchoredPosition -= new Vector2(0f, _shrink / 2f);
+            _resizedWindow = null;
         }
 
-        _shiftedView = view;
-        if (view != null)
+        _hiddenView = view;
+        if (view == null)
         {
-            view.offsetMax -= new Vector2(0f, Shift);
+            return;
+        }
 
-            // The window is centred, so moving it down by half keeps its top where it was.
-            _grownWindow = view.GetComponentInParent<BuildUi>()?.transform.Find("bar") as RectTransform;
-            if (_grownWindow != null)
-            {
-                _grownWindow.sizeDelta += new Vector2(0f, Grow);
-                _grownWindow.anchoredPosition -= new Vector2(0f, Grow / 2f);
-            }
+        _hiddenGroup = view.GetComponent<CanvasGroup>() ?? view.gameObject.AddComponent<CanvasGroup>();
+        _hiddenAlpha = _hiddenGroup.alpha;
+        _hiddenInteractable = _hiddenGroup.interactable;
+        _hiddenBlocksRaycasts = _hiddenGroup.blocksRaycasts;
+        _hiddenGroup.alpha = 0f;
+        _hiddenGroup.interactable = false;
+        _hiddenGroup.blocksRaycasts = false;
+
+        // The grid stretches with the window, so shrinking the window by the room left under the panel ends the
+        // panel where the grid ended. The window is centred, so moving it up by half keeps its top where it was.
+        _resizedWindow = view.GetComponentInParent<BuildUi>()?.transform.Find("bar") as RectTransform;
+        if (_resizedWindow != null)
+        {
+            _shrink = view.rect.height - Height;
+            _resizedWindow.sizeDelta -= new Vector2(0f, _shrink);
+            _resizedWindow.anchoredPosition += new Vector2(0f, _shrink / 2f);
         }
     }
 
     /// <summary>
-    /// Puts the panel where the top of the grid was, before it moved down.
+    /// Puts the panel where the top of the grid is.
     /// </summary>
     private static void Position(BuildUi ui)
     {
@@ -218,12 +221,12 @@ internal static class PaintPanel
             return;
         }
 
-        ShiftGrid(view);
+        HideGrid(view);
         RectTransform parent = (RectTransform)_root.parent;
         Vector3[] corners = new Vector3[4];
         view.GetWorldCorners(corners);
         Vector3 topLeft = parent.InverseTransformPoint(corners[1]);
-        _root.anchoredPosition = new Vector2(topLeft.x - parent.rect.xMin, topLeft.y - parent.rect.yMax + Shift);
+        _root.anchoredPosition = new Vector2(topLeft.x - parent.rect.xMin, topLeft.y - parent.rect.yMax);
     }
 
     private static void Refresh()

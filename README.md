@@ -13,7 +13,7 @@ Paint your buildings: a paint brush, taken out with one key, colours built piece
 - **Colour picker**: Choose any colour and how strongly it covers the piece in the brush menu, with shades of it to pick from.
 - **Palettes**: Save colours by dragging them onto a palette, switch between palettes, build on the built-in ones, and share them with a code.
 - **Wood and stone stay wood and stone**: The paint keeps the grain and texture of every piece, and dark pieces can still be painted light.
-- **Pick colour**: Take the colour of any piece, painted or not.
+- **Copy colour**: `Shift+Middle-Click` takes the colour of any piece, painted or not, as the hammer copies a piece.
 - **Connected pieces**: Paint or clear a whole building in one click with `Alt+Left-Click` or `Alt+Middle-Click`, or just one type of piece in it with `Ctrl` too, such as all its stairs.
 - **Paint as you build**: Tick it in the brush menu and the pieces you build come out in the brush's colour.
 - **Works with BetterHammer**: Click a piece you selected with [BetterHammer](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHammer/) to paint or clear the whole selection.
@@ -35,11 +35,9 @@ Each one works on its own, and the parts that use another turn on when it's inst
 
 ![Paint Menu](https://github.com/javidahmed64592/Valheim-PaintBrush/raw/main/images/paint_menu.png)
 
-- **Paint** colours the piece you click with the colour and strength set in the picker.
 - **Paint as you build**, under the colour square: while it's ticked, every piece you build takes the brush's colour, and the placement ghost shows it first.
-- **Pick colour** is an eyedropper: it takes the paint of the piece you click, or its vanilla colour if it isn't painted, then switches back to Paint. `Shift+Left-Click` always takes the vanilla colour.
 
-Choose a colour with the colour square and hue bar, the R, G and B sliders, or by typing its numbers or hex code.
+Choose a colour with the colour square and hue bar, the R, G and B sliders, or by typing its numbers or hex code. To use a colour you see on a piece, close the menu and `Shift+Middle-Click` the piece.
 **Strength** blends between the piece's own colour and the paint: low strength tints it, 100% covers it.
 
 The **Shades** row shows darker and lighter shades of the selected colour.
@@ -93,8 +91,9 @@ Each character remembers which palette it used, and saves its own colour and rec
 
 | Key | Action |
 |---|---|
-| `Left-Click` | Use the selected tool on the piece you aim at: paint it, or pick its colour. |
+| `Left-Click` | Paint the piece you aim at with the brush's colour and strength. |
 | `Middle-Click` | Clear the paint from the piece you aim at, so it looks vanilla again. |
+| `Shift+Middle-Click` | Copy the colour of the piece you aim at: its paint and strength, or its vanilla colour if it isn't painted. While `Shift` is held, the piece shows its own colour. |
 | `Alt+Left-Click` | Paint the piece and every piece connected to it. Hold `Alt` to preview it first. |
 | `Alt+Middle-Click` | Clear the paint from the piece and every piece connected to it. |
 | `Alt+Ctrl+Left-Click` / `Middle-Click` | Paint or clear the touching pieces of the same type, such as one staircase or one floor. |
@@ -115,13 +114,13 @@ The keyhints follow the keys you hold, so they show what each key does right now
 
 ### Modifiers
 
-`Left Alt` paints or clears every connected piece, adding `Ctrl` narrows it to one type of piece and `Shift` too to that type in the whole build, as BetterHammer selects. With the eyedropper, `Left Shift` picks a piece's vanilla colour.
+`Left Alt` paints or clears every connected piece, adding `Ctrl` narrows it to one type of piece and `Shift` too to that type in the whole build, as BetterHammer selects. On its own, `Left Shift` makes middle-click copy a piece's colour, as the hammer copies a piece.
 
 ![Keyhints Modifiers](https://github.com/javidahmed64592/Valheim-PaintBrush/raw/main/images/keyhints_modifiers.png)
 
 ### Mouse Buttons
 
-Left-click uses the tool, middle-click clears the paint and the scroll wheel zooms. Hold a modifier and they change to say what they reach, such as **Paint connected pieces** with `Alt`, or **Paint selection** while aiming at a piece selected with BetterHammer.
+Left-click paints, middle-click clears the paint (or copies the colour with `Shift`) and the scroll wheel zooms. Hold a modifier and they change to say what they reach, such as **Paint connected pieces** with `Alt`, or **Paint selection** while aiming at a piece selected with BetterHammer.
 
 ![Keyhints Mouse Buttons](https://github.com/javidahmed64592/Valheim-PaintBrush/raw/main/images/keyhints_mouse.png)
 
