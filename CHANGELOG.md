@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - **`Shift+Middle-Click` copies a piece's colour**, in place of the Pick colour tool, as the hammer copies a piece with `Shift+Middle-Click`: its paint and strength, or its vanilla colour if it isn't painted. While `Shift` is held, the piece aimed at shows its own colour rather than the brush's.
 - The brush menu is just the colour picker and palettes now that Paint is the brush's only tool, so the window is shorter.
