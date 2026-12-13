@@ -9,9 +9,9 @@ using UnityEngine;
 namespace PaintBrush.Brush;
 
 /// <summary>
-/// The paint brush item, its piece table and its tools. The item is a copy of the hammer, with its own table and
-/// no recipe: it's only ever taken out with the equip key (see <see cref="PhantomBrush"/>). The tools are copies of
-/// the hammer's Repair tool, which aims at built pieces without a placement ghost; clicking with one runs
+/// The paint brush item, its piece table and its Paint tool. The item is a copy of the hammer, with its own table and
+/// no recipe: it's only ever taken out with the equip key (see <see cref="PhantomBrush"/>). The tool is a copy of
+/// the hammer's Repair tool, which aims at built pieces without a placement ghost; clicking with it runs
 /// <see cref="BrushTools.TryUse"/> instead of repairing.
 /// </summary>
 internal static class BrushPrefabs
@@ -19,17 +19,11 @@ internal static class BrushPrefabs
     public const string ItemName = "PaintBrush";
     public const string TableName = "_PaintBrushPieceTable";
     public const string PaintToolName = "PaintBrush_Paint";
-    public const string PickToolName = "PaintBrush_Pick";
 
     private const string BaseItem = "Hammer";
     private const string BaseTool = "piece_repair";
 
     private static readonly List<Piece> Tools = [];
-
-    /// <summary>
-    /// The Paint tool's piece, which the eyedropper switches back to.
-    /// </summary>
-    public static Piece PaintTool => Tools.Count > 0 ? Tools[0] : null;
 
     public static void Register()
     {
@@ -88,7 +82,6 @@ internal static class BrushPrefabs
 
         PaintSplash.Create();
         AddTool(PaintToolName, "$paintbrush_piece_paint", "$paintbrush_piece_paint_description", ToolIcons.Paint());
-        AddTool(PickToolName, "$paintbrush_piece_pick", "$paintbrush_piece_pick_description", ToolIcons.Pick());
     }
 
     private static void AddTool(string name, string displayName, string description, Sprite icon)

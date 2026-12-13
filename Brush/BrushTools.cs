@@ -32,7 +32,6 @@ internal enum BrushTool
 {
     None = 0,
     Paint = 1,
-    Pick = 3,
 }
 
 /// <summary>
@@ -60,7 +59,6 @@ internal static class BrushTools
             : piece.gameObject.name switch
             {
                 BrushPrefabs.PaintToolName => BrushTool.Paint,
-                BrushPrefabs.PickToolName => BrushTool.Pick,
                 _ => BrushTool.None,
             };
     }
@@ -83,20 +81,14 @@ internal static class BrushTools
             return true;
         }
 
-        if (tool == BrushTool.Pick)
-        {
-            Pick(player, target);
-            return true;
-        }
-
         Apply(player, toolItem, target, BrushState.Paint);
         return true;
     }
 
     /// <summary>
-    /// Middle-click clears the paint with any brush tool, as the hammer's left-click builds and middle-click removes:
-    /// left-click paints, middle-click takes it off, and Alt does either to every connected piece. Paced like the left
-    /// click.
+    /// Middle-click clears the paint, as the hammer's left-click builds and middle-click removes: left-click paints,
+    /// middle-click takes it off, and Alt does either to every connected piece. Shift+Middle-Click copies the piece's
+    /// colour instead, as the hammer's copies a piece (see <see cref="CopyColour"/>). Paced like the left click.
     /// </summary>
     public static void UpdateRemove(Player player)
     {
@@ -114,9 +106,20 @@ internal static class BrushTools
             return;
         }
 
+        if (Copying)
+        {
+            CopyColour(player, target);
+            return;
+        }
+
         player.m_lastToolUseTime = Time.time;
         Apply(player, toolItem, target, PaintColor.None);
     }
+
+    /// <summary>
+    /// Whether middle-click copies a colour now: Shift without Alt (Alt+Shift reaches further, as in BetterHammer).
+    /// </summary>
+    internal static bool Copying => Keys.Shift && !Keys.Alt;
 
     /// <summary>
     /// Paints the aimed piece with `paint`, or clears it for None, along with the other pieces the click reaches (see
@@ -263,27 +266,26 @@ internal static class BrushTools
     }
 
     /// <summary>
-    /// Takes the colour of a piece: its paint (colour and strength) if it's painted, otherwise, or with Shift held,
-    /// its vanilla colour (the average of its texture, keeping the strength). Then goes back to the Paint tool.
-    /// Only reads, so it works on any piece, wards or not.
+    /// Takes the colour of a piece as the brush's colour: its paint (colour and strength) if it's painted, otherwise
+    /// its vanilla colour (the average of its texture, keeping the strength). Only reads, so it works on any piece,
+    /// wards or not.
     /// </summary>
-    private static void Pick(Player player, Piece target)
+    private static void CopyColour(Player player, Piece target)
     {
         PaintColor stored = PaintedPieces.StoredPaint(target);
-        bool vanilla = stored.IsNone || Keys.Shift;
         Color32 color;
-        if (vanilla)
+        if (stored.IsNone)
         {
             if (!PaintedPieces.SampleTexture(target, out Texture texture, out bool cutout))
             {
-                player.Message(MessageHud.MessageType.Center, "$paintbrush_msg_cannot_pick");
+                player.Message(MessageHud.MessageType.Center, "$paintbrush_msg_cannot_copy");
                 return;
             }
 
             color = PaintTextures.AverageColor(texture, cutout);
             BrushState.SetColor(color);
             player.Message(MessageHud.MessageType.TopLeft,
-                Localization.instance.Localize("$paintbrush_msg_picked_vanilla", BrushState.ToHex(color)));
+                Localization.instance.Localize("$paintbrush_msg_copied_vanilla", BrushState.ToHex(color)));
         }
         else
         {
@@ -291,13 +293,7 @@ internal static class BrushTools
             BrushState.SetColor(color);
             BrushState.SetStrength(Mathf.RoundToInt(stored.Strength / 2.55f));
             player.Message(MessageHud.MessageType.TopLeft,
-                Localization.instance.Localize("$paintbrush_msg_picked", BrushState.ToHex(color), BrushState.Strength.ToString(CultureInfo.InvariantCulture)));
-        }
-
-        Piece paint = BrushPrefabs.PaintTool;
-        if (paint != null)
-        {
-            _ = player.SetSelectedPiece(paint);
+                Localization.instance.Localize("$paintbrush_msg_copied", BrushState.ToHex(color), BrushState.Strength.ToString(CultureInfo.InvariantCulture)));
         }
     }
 
