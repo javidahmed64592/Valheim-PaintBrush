@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Settings apply live:** saving the config file applies the changes straight away, without a restart. The log lists the settings that changed. A new `Paint Texture Size` applies to textures painted after the change.
+
 ## 1.1.0
 
 - **`Shift+Middle-Click` copies a piece's colour**, in place of the Pick colour tool, as the hammer copies a piece with `Shift+Middle-Click`: its paint and strength, or its vanilla colour if it isn't painted. While `Shift` is held, the piece aimed at shows its own colour rather than the brush's.
