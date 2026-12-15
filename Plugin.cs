@@ -38,10 +38,13 @@ public class PaintBrushPlugin : BaseUnityPlugin
         }
 
         BrushPrefabs.Register();
+
+        ConfigReload.Watch(this, Logger);
     }
 
     private void OnDestroy()
     {
+        ConfigReload.Stop();
         _harmony?.UnpatchSelf();
     }
 
