@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
 - **Settings apply live:** saving the config file applies the changes straight away, without a restart. The log lists the settings that changed. A new `Paint Texture Size` applies to textures painted after the change.
 
