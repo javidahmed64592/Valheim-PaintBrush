@@ -13,10 +13,11 @@ A Valheim mod made with BepInEx, Harmony and Jotunn.
 ## Commands
 
 ```sh
-dotnet build -c Release                             # Needs VALHEIM_DIR and BEPINEX_PROFILE_DIR
-dotnet format --verify-no-changes                   # A build doesn't report every style error that CI does
-dotnet test tests/Tests.csproj                      # Unit tests; they run without the game
-uv run --with cairosvg python Icons/render_icons.py # After changing the icon's SVG
+dotnet build -c Release                                # Needs VALHEIM_DIR and BEPINEX_PROFILE_DIR
+dotnet format --verify-no-changes                      # A build doesn't report every style error that CI does
+dotnet test tests/Tests.csproj                         # Unit tests; they run without the game
+uv run --with cairosvg python Icons/render_icons.py    # After changing the icon's SVG
+devharness --profile Dev check game-checks/painting.py # Checks in the real game
 ```
 
 The `ci-local` skill runs what CI runs.
